@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captured Dreams by Unnati</title>
+<style>
+:root{--bg:#fdf1f4;--card:#fffdfb;--ink:#2b1d2a;--muted:#75687a;--plum:#5b2a4a;--rose:#c2577a;--gold:#c9a24d;--line:#f0dfe5;--gain:#23794a;--loss:#b3321f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+aside{background:linear-gradient(180deg,#3b1630,#5b2a4a);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 6px}
+.mono{width:44px;height:44px;border-radius:12px;background:var(--gold);color:#3b1630;display:grid;place-items:center;font:700 1.1rem Georgia,serif}
+.brand{font:600 1.15rem/1.1 Palatino,Georgia,serif}.by{font-style:italic;color:#f1bfd0;font-size:.85rem}
+nav{display:flex;flex-direction:column;gap:4px}
+.nb{display:flex;gap:11px;align-items:center;border:0;background:none;color:#e9d3df;font:inherit;font-weight:500;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left}
+.nb:hover{background:rgba(255,255,255,.08)}.nb.on{background:rgba(255,255,255,.16);color:#fff}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tagline{margin-top:auto;font-size:.68rem;letter-spacing:.16em;color:#d9b9c8;padding:0 6px}
+main{padding:26px 30px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font:600 1.6rem Palatino,Georgia,serif;color:var(--plum)}.date{color:var(--muted);font-size:.9rem}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(60,20,50,.05);border-top:3px solid var(--rose)}
+.kpi.e{border-top-color:var(--gold)}.kpi.p{border-top-color:var(--plum)}.kpi.s{border-top-color:#9a7bb0}
+.kpi small{color:var(--muted);display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}.kpi b{font-size:1.65rem;display:block;line-height:1.3}.kpi span{color:var(--muted);font-size:.82rem}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(60,20,50,.05)}
+.cols .panel{margin:0}.panel h2{margin:0 0 14px;font-size:1.02rem;font-weight:600;color:var(--plum)}
+.chart svg{width:100%;height:auto;display:block}
+.legend{font-size:.82rem;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 0}.legend i+i{margin-left:12px}
+.donut{width:150px;height:150px;border-radius:50%;margin:4px auto 14px;display:grid;place-items:center;position:relative}
+.donut::after{content:"";position:absolute;inset:22px;background:#fff;border-radius:50%}
+.donut span{position:relative;z-index:1;font-weight:700;text-align:center;font-size:.95rem;line-height:1.2}.donut small{display:block;color:var(--muted);font-weight:400;font-size:.72rem}
+.srow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:.9rem}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px}
+input,select{font:inherit;padding:9px 10px;border:1px solid #d8cddc;border-radius:8px;color:var(--ink);background:#fff}
+.full{grid-column:1/-1}
+.save{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;justify-self:start}.save:hover{background:var(--rose)}
+.ghost{background:#fff;color:var(--plum);border:1px solid var(--plum);border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.msg{min-height:1.3em;font-size:.9rem;color:var(--gain)}.msg.err{color:var(--loss)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.filters label{flex:1 1 140px}
+.sec{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:10px}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.r{text-align:right}td.amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.in{color:var(--gain)}.out{color:var(--loss)}.empty{color:var(--muted)}
+.chip{border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:#f3e4ec;color:var(--plum)}
+.del{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--loss);padding:3px 9px;font:inherit}.ed{color:var(--plum);margin-right:6px}
+.low{background:#fbe3ea;color:var(--loss);border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:600}
+footer{color:var(--muted);font-size:.82rem;padding:6px 0 20px}
+h1::before{content:"✿";color:var(--gold);margin-right:10px;font-size:1.1rem}
+.fl{position:absolute;pointer-events:none;color:var(--rose)}
+aside{overflow:hidden}.fl1{width:190px;height:190px;right:-60px;bottom:-40px;color:#f1bfd0;opacity:.14}.fl2{width:110px;height:110px;left:-34px;top:38%;color:var(--gold);opacity:.14}
+.banner{position:relative;overflow:hidden;background:linear-gradient(120deg,#fbe3ea,#f6d0dc 60%,#f0c3d3);border:1px solid #efc9d6;border-radius:16px;padding:22px 26px;margin-bottom:18px}
+.banner>div{position:relative;z-index:1}.banner .hi{font:600 1.5rem Palatino,Georgia,serif;color:var(--plum)}.banner p{margin:4px 0 0;color:#6b4a5e}
+.b1{width:150px;height:150px;right:-20px;top:-30px;opacity:.35}.b2{width:80px;height:80px;right:120px;bottom:-26px;color:var(--gold);opacity:.4}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.printhead{display:none;font:600 1.3rem Palatino,Georgia,serif;color:var(--plum);margin-bottom:10px}
+@media print{body{display:block;background:#fff}aside,.date,.ghost{display:none!important}.printhead{display:block}main{padding:0}.panel,.kpi{box-shadow:none}}
+@media(max-width:860px){.fl1,.fl2{display:none}body{display:block}aside{position:static;height:auto;flex-direction:column;gap:12px;padding:14px}.tagline{display:none}nav{flex-direction:row;overflow-x:auto}.nb{white-space:nowrap}main{padding:18px 14px}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="0 0 100 100"><g fill="currentColor"><ellipse cx="50" cy="26" rx="13" ry="22"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(72 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(144 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(216 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(288 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#c9a24d"/></symbol></svg>
+<aside>
+ <div class="logo"><div class="mono">CD</div><div><div class="brand">Captured Dreams</div><div class="by">by Unnati</div></div></div>
+ <nav id="nav">
+  <button class="nb on" data-v="dash"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
+  <button class="nb" data-v="mehendi"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c4 3 6 7 0 18C6 10 8 6 12 3z"/><path d="M12 8v8"/></svg>Mehendi orders</button>
+  <button class="nb" data-v="craft"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Craft materials</button>
+  <button class="nb" data-v="stock"><svg class="i" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Stock</button>
+  <button class="nb" data-v="report"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+ </nav>
+ <svg class="fl fl1" viewBox="0 0 100 100" aria-hidden="true"><use href="#fl"/></svg><svg class="fl fl2" viewBox="0 0 100 100" aria-hidden="true"><use href="#fl"/></svg>
+ <div class="tagline">MEHENDI • RESIN ART<br>FOREVER BOUQUETS • CRAFTS</div>
+</aside>
+<main>
+<div class="top"><h1 id="pg">Dashboard</h1><span class="date" id="today"></span></div>
+<div id="v-dash">
+ <div class="banner"><div><div class="hi" id="hi"></div><p>Here is how Captured Dreams by Unnati is doing.</p></div><svg class="fl b1" viewBox="0 0 100 100" aria-hidden="true"><use href="#fl"/></svg><svg class="fl b2" viewBox="0 0 100 100" aria-hidden="true"><use href="#fl"/></svg></div>
+ <div class="kpis" id="top"></div>
+ <div class="cols">
+  <section class="panel"><h2>Income and expenses by month</h2><div class="chart" id="chart"></div></section>
+  <section class="panel"><h2>Where income comes from</h2><div id="split"></div></section>
+ </div>
+ <div class="cols">
+  <section class="panel"><h2>Recent entries</h2><div class="table" id="recent"></div></section>
+  <section class="panel"><h2>Low stock</h2><div id="low"></div></section>
+ </div>
+</div>
+<div id="v-entries" hidden>
+ <section class="panel"><h2 id="formTitle"></h2>
+  <form id="f">
+   <label>Order name<input id="name" required maxlength="120"></label>
+   <label>Date<input id="date" type="date" required></label>
+   <label>Type<select id="kind"></select></label>
+   <label>Amount (₹)<input id="amount" type="number" min="1" step="0.01" required></label>
+   <label class="full">Notes (optional)<input id="notes" maxlength="300"></label>
+   <button class="save" type="submit" id="saveBtn">Save entry</button><button class="ghost" type="button" id="cancel" hidden>Cancel edit</button>
+   <div class="msg full" id="msg" role="status"></div>
+  </form></section>
+ <section class="panel"><h2 id="listTitle"></h2>
+  <div class="filters"><label>Search<input id="q" placeholder="Order name or notes"></label><label>From<input id="from" type="date"></label><label>To<input id="to" type="date"></label><button class="ghost" type="button" id="clear">Clear filters</button><a class="ghost" id="export" href="#">Export to Excel</a></div>
+  <div class="sec" id="secTotals"></div><div class="table" id="list"></div></section>
+ <section class="panel"><h2>Month by month</h2><div class="table" id="months"></div></section>
+</div>
+<div id="v-stock" hidden>
+ <section class="panel"><h2 id="sTitle">Add stock item</h2>
+  <form id="sf">
+   <label>Material<input id="sname" required maxlength="120" placeholder="e.g. Resin 500ml"></label>
+   <label>Category<select id="scat"><option>Resin art</option><option>Mehendi</option><option>Bouquets</option><option>Crafts</option><option>Packaging</option><option>Other</option></select></label>
+   <label>Quantity<input id="sqty" type="number" min="0" step="1" required></label>
+   <label>Unit<input id="sunit" value="pcs" maxlength="20"></label>
+   <label>Cost per unit (₹)<input id="scost" type="number" min="0" step="0.01"></label>
+   <label>Selling price (₹)<input id="ssell" type="number" min="0" step="0.01"></label>
+   <label class="full">Notes (optional)<input id="snotes" maxlength="300"></label>
+   <button class="save" type="submit" id="sSave">Save item</button><button class="ghost" type="button" id="sCancel" hidden>Cancel edit</button>
+   <div class="msg full" id="smsg" role="status"></div>
+  </form></section>
+ <section class="panel"><h2>Your stock</h2><div class="sec" id="sTotals"></div><div class="table" id="stock"></div></section>
+</div>
+<div id="v-report" hidden>
+ <div class="printhead">Captured Dreams by Unnati: business report</div>
+ <div class="kpis" id="rk"></div>
+ <section class="panel"><div class="tools"><h2 style="margin:0">Month by month, all sections</h2><span><a class="ghost" id="exAll" href="/api/export">Export all to Excel</a> <button class="ghost" type="button" id="prn">Print report</button></span></div><div class="table" id="rt"></div></section>
+</div>
+<footer>© Captured Dreams by Unnati</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rs=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const J={"Content-Type":"application/json"};
+const api=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const pl=(i,e)=>{const p=i-e;return `<b class="${p>=0?"in":"out"}">${p>=0?"Profit ":"Loss "}${rs(Math.abs(p))}</b>`};
+const mon=k=>new Date(k+"-01").toLocaleString("en-IN",{month:"short",year:"numeric"});
+const short=n=>n>=100000?(n/100000).toFixed(1)+"L":n>=1000?(n/1000).toFixed(n%1000?1:0)+"k":Math.round(n);
+const titles={dash:"Dashboard",mehendi:"Mehendi orders",craft:"Craft materials",stock:"Stock",report:"Reports"};
+const cfg={mehendi:{title:"Add a mehendi order",list:"Mehendi entries",ph:"e.g. Bridal mehendi, Priya",kinds:[["income","Payment received"],["expense","Expense (cones, travel)"]]},
+ craft:{title:"Add a craft materials entry",list:"Craft materials entries",ph:"e.g. Resin kit, 10 pieces",kinds:[["income","Sale"],["expense","Purchase (stock)"]]}};
+let view="dash",section="mehendi",editId=null,cur=[],sEdit=null,mats=[];
+$("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function go(v){
+  view=v;$("pg").textContent=titles[v];document.querySelectorAll(".nb").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $("v-dash").hidden=v!=="dash";$("v-entries").hidden=!(v==="mehendi"||v==="craft");$("v-stock").hidden=v!=="stock";$("v-report").hidden=v!=="report";
+  if(v==="dash")loadDash();else if(v==="report")loadReport();
+  else if(v==="stock"){endStock();loadStock()}
+  else{section=v;const c=cfg[v];$("listTitle").textContent=c.list;$("name").placeholder=c.ph;
+    $("kind").innerHTML=c.kinds.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("");endEdit();loadEntries()}
+}
+function chart(g,ks){
+  const mx=Math.max(1,...ks.map(k=>Math.max(g[k].income,g[k].expense))),W=600,H=220,L=48,B=28,T=10,ph=H-B-T,step=(W-L)/ks.length,bw=Math.min(26,step/3);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Income and expenses by month">`;
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#ece6ee"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#75687a">${short(mx*i/4)}</text>`}
+  ks.forEach((k,i)=>{const cx=L+step*i+step/2;
+    [["income","#c2577a",-bw-2],["expense","#c9a24d",2]].forEach(([t,c,dx])=>{const h=g[k][t]/mx*ph;s+=`<rect x="${cx+dx}" y="${T+ph-h}" width="${bw}" height="${Math.max(h,1)}" rx="4" fill="${c}"><title>${t==="income"?"Income":"Expenses"} ${rs(g[k][t])}</title></rect>`});
+    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#75687a">${mon(k)}</text>`});
+  return s+`</svg><div class="legend"><i style="background:#c2577a"></i>Income<i style="background:#c9a24d"></i>Expenses</div>`;
+}
+async function loadDash(){
+  try{
+  const [all,m]=await Promise.all([api("/api/entries"),api("/api/materials")]);
+  const t={mehendi:{income:0,expense:0},craft:{income:0,expense:0}};all.forEach(r=>t[r.section][r.kind]+=r.amount);
+  const I=t.mehendi.income+t.craft.income,E=t.mehendi.expense+t.craft.expense,P=I-E,low=m.filter(x=>x.qty<=5);
+  $("top").innerHTML=`<div class="kpi"><small>Total income</small><b class="in">${rs(I)}</b><span>${all.filter(r=>r.kind==="income").length} payments</span></div>
+   <div class="kpi e"><small>Total expenses</small><b class="out">${rs(E)}</b><span>${all.filter(r=>r.kind==="expense").length} expenses</span></div>
+   <div class="kpi p"><small>${P>=0?"Net profit":"Net loss"}</small><b class="${P>=0?"in":"out"}">${rs(Math.abs(P))}</b><span>${I>0?Math.round(P/I*100)+"% margin":"No income yet"}</span></div>
+   <div class="kpi s"><small>Stock items</small><b>${m.length}</b><span>${low.length} running low</span></div>`;
+  const pc=I>0?Math.round(t.mehendi.income/I*100):0;
+  $("split").innerHTML=`<div class="donut" style="background:${I>0?`conic-gradient(var(--rose) 0 ${pc}%,var(--gold) ${pc}% 100%)`:"#ece6ee"}"><span>${rs(I)}<small>total income</small></span></div>
+   <div class="srow"><span><i class="dot" style="background:var(--rose)"></i>Mehendi orders</span>${pl(t.mehendi.income,t.mehendi.expense)}</div>
+   <div class="srow"><span><i class="dot" style="background:var(--gold)"></i>Craft materials</span>${pl(t.craft.income,t.craft.expense)}</div>`;
+  const g={};all.forEach(r=>{const k=r.date.slice(0,7);(g[k]=g[k]||{income:0,expense:0})[r.kind]+=r.amount});
+  const ks=Object.keys(g).sort().slice(-6);
+  $("chart").innerHTML=ks.length?chart(g,ks):`<p class="empty">The chart appears after your first entry.</p>`;
+  $("low").innerHTML=low.length?low.map(x=>`<div class="srow"><span>${esc(x.name)}</span><span class="low">${x.qty} ${esc(x.unit||"")} left</span></div>`).join(""):`<p class="empty">Nothing is running low.</p>`;
+  $("recent").innerHTML=all.length?`<table><thead><tr><th>Order</th><th>Section</th><th>Date</th><th class="r">Amount</th></tr></thead><tbody>`+all.slice(0,6).map(r=>`<tr><td>${esc(r.order_name)}</td><td><span class="chip">${r.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(r.date)}</td><td class="amt ${r.kind==="income"?"in":"out"}">${r.kind==="income"?"+":"−"}${rs(r.amount)}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No entries yet.</p>`;
+  }catch{$("top").innerHTML=`<p class="out">Could not load data. Check that the server is running.</p>`}
+}
+async function loadReport(){
+  try{
+  const all=await api("/api/entries"),g={};
+  all.forEach(r=>{const k=r.date.slice(0,7),x=g[k]=g[k]||{mi:0,ci:0,e:0};if(r.kind==="expense")x.e+=r.amount;else if(r.section==="mehendi")x.mi+=r.amount;else x.ci+=r.amount});
+  const ks=Object.keys(g).sort().reverse(),T=ks.reduce((a,k)=>({mi:a.mi+g[k].mi,ci:a.ci+g[k].ci,e:a.e+g[k].e}),{mi:0,ci:0,e:0});
+  const pf=k=>g[k].mi+g[k].ci-g[k].e,P=T.mi+T.ci-T.e;
+  const best=ks.length?ks.reduce((a,k)=>pf(k)>pf(a)?k:a):null;
+  const big=all.filter(r=>r.kind==="income").sort((a,b)=>b.amount-a.amount)[0];
+  $("rk").innerHTML=`<div class="kpi"><small>Total income</small><b class="in">${rs(T.mi+T.ci)}</b><span>All time</span></div>
+   <div class="kpi p"><small>${P>=0?"Net profit":"Net loss"}</small><b class="${P>=0?"in":"out"}">${rs(Math.abs(P))}</b><span>${ks.length?"Avg "+rs(P/ks.length)+" per month":"No data yet"}</span></div>
+   <div class="kpi e"><small>Best month</small><b>${best?mon(best):"–"}</b><span>${best?(pf(best)>=0?"Profit ":"Loss ")+rs(Math.abs(pf(best))):""}</span></div>
+   <div class="kpi s"><small>Biggest payment</small><b>${big?rs(big.amount):"–"}</b><span>${big?esc(big.order_name):""}</span></div>`;
+  $("rt").innerHTML=ks.length?`<table><thead><tr><th>Month</th><th class="r">Mehendi income</th><th class="r">Craft income</th><th class="r">Expenses</th><th class="r">Profit / loss</th></tr></thead><tbody>`+ks.map(k=>{const x=g[k],p=pf(k);return `<tr><td>${mon(k)}</td><td class="amt">${rs(x.mi)}</td><td class="amt">${rs(x.ci)}</td><td class="amt out">${rs(x.e)}</td><td class="amt ${p>=0?"in":"out"}">${p<0?"−":""}${rs(Math.abs(p))}</td></tr>`}).join("")+`<tr><td><b>Total</b></td><td class="amt">${rs(T.mi)}</td><td class="amt">${rs(T.ci)}</td><td class="amt out">${rs(T.e)}</td><td class="amt ${P>=0?"in":"out"}">${P<0?"−":""}${rs(Math.abs(P))}</td></tr></tbody></table>`:`<p class="empty">The report fills in once you add entries.</p>`;
+  }catch{$("rk").innerHTML=`<p class="out">Could not load data. Check that the server is running.</p>`}
+}
+$("prn").onclick=()=>window.print();
+function qs(){const p=new URLSearchParams({section});[["q","q"],["start","from"],["end","to"]].forEach(([k,i])=>{if($(i).value)p.set(k,$(i).value)});return p.toString()}
+async function loadEntries(){
+  const rows=await api("/api/entries?"+qs());cur=rows;
+  const s=rows.reduce((a,r)=>(a[r.kind]+=r.amount,a),{income:0,expense:0});
+  $("secTotals").innerHTML=`<span>Income <b class="in">${rs(s.income)}</b></span><span>Expenses <b class="out">${rs(s.expense)}</b></span><span>${pl(s.income,s.expense)}</span>`;
+  $("list").innerHTML=rows.length?`<table><thead><tr><th>Order</th><th>Date</th><th>Type</th><th class="r">Amount</th><th></th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${esc(r.order_name)}${r.notes?`<br><small class="empty">${esc(r.notes)}</small>`:""}</td><td>${esc(r.date)}</td><td>${r.kind==="income"?"Income":"Expense"}</td><td class="amt ${r.kind==="income"?"in":"out"}">${r.kind==="income"?"+":"−"}${rs(r.amount)}</td><td><button class="del ed" data-edit="${r.id}">Edit</button><button class="del" data-id="${r.id}" aria-label="Delete ${esc(r.order_name)}">Delete</button></td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No entries yet. Add your first one above.</p>`;
+  const m={};rows.forEach(r=>{const k=r.date.slice(0,7);(m[k]=m[k]||{income:0,expense:0})[r.kind]+=r.amount});
+  const ks=Object.keys(m).sort().reverse();
+  $("months").innerHTML=ks.length?`<table><thead><tr><th>Month</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit / loss</th></tr></thead><tbody>`+ks.map(k=>{const x=m[k],p=x.income-x.expense;return `<tr><td>${mon(k)}</td><td class="amt in">${rs(x.income)}</td><td class="amt out">${rs(x.expense)}</td><td class="amt ${p>=0?"in":"out"}">${p<0?"−":""}${rs(Math.abs(p))}</td></tr>`}).join("")+`</tbody></table>`:`<p class="empty">Monthly totals appear once you add entries.</p>`;
+  $("export").href="/api/export?"+qs();
+}
+function startEdit(id){const r=cur.find(x=>x.id===id);if(!r)return;editId=id;
+  $("name").value=r.order_name;$("date").value=r.date;$("kind").value=r.kind;$("amount").value=r.amount;$("notes").value=r.notes||"";
+  $("saveBtn").textContent="Update entry";$("cancel").hidden=false;$("formTitle").textContent="Edit entry";$("f").scrollIntoView({behavior:"smooth"});$("name").focus()}
+function endEdit(){editId=null;$("saveBtn").textContent="Save entry";$("cancel").hidden=true;$("formTitle").textContent=cfg[section].title;
+  $("name").value="";$("amount").value="";$("notes").value="";$("date").valueAsDate=new Date()}
+$("f").addEventListener("submit",async e=>{e.preventDefault();const m=$("msg");
+  const b={section,order_name:$("name").value,date:$("date").value,kind:$("kind").value,amount:parseFloat($("amount").value),notes:$("notes").value};
+  try{await api(editId?"/api/entries/"+editId:"/api/entries",{method:editId?"PUT":"POST",headers:J,body:JSON.stringify(b)});
+    m.className="msg";m.textContent=editId?"Updated.":"Saved.";endEdit();loadEntries()}
+  catch{m.className="msg err";m.textContent="Could not save. Check the fields and that the server is running."}});
+$("list").addEventListener("click",async e=>{
+  if(e.target.dataset.edit){startEdit(+e.target.dataset.edit);return}
+  const id=e.target.dataset.id;if(!id||!confirm("Delete this entry?"))return;
+  await fetch("/api/entries/"+id,{method:"DELETE"});loadEntries()});
+["q","from","to"].forEach(i=>$(i).addEventListener("input",loadEntries));
+$("clear").onclick=()=>{["q","from","to"].forEach(i=>$(i).value="");loadEntries()};$("cancel").onclick=endEdit;
+
+async function loadStock(){
+  mats=await api("/api/materials");
+  $("sTotals").innerHTML=`<span>Items <b>${mats.length}</b></span><span>Stock value <b>${rs(mats.reduce((a,m)=>a+m.qty*m.unit_cost,0))}</b></span><span>Selling value <b>${rs(mats.reduce((a,m)=>a+m.qty*m.selling_price,0))}</b></span>`;
+  $("stock").innerHTML=mats.length?`<table><thead><tr><th>Material</th><th>Category</th><th class="r">Qty</th><th class="r">Cost</th><th class="r">Sells at</th><th class="r">Value</th><th></th></tr></thead><tbody>`+mats.map(m=>`<tr><td>${esc(m.name)}${m.qty<=5?` <span class="low">Low</span>`:""}${m.notes?`<br><small class="empty">${esc(m.notes)}</small>`:""}</td><td><span class="chip">${esc(m.category||"Other")}</span></td><td class="amt">${m.qty} ${esc(m.unit||"")}</td><td class="amt">${rs(m.unit_cost)}</td><td class="amt">${rs(m.selling_price)}</td><td class="amt">${rs(m.qty*m.unit_cost)}</td><td><button class="del ed" data-sedit="${m.id}">Edit</button><button class="del" data-sdel="${m.id}" aria-label="Delete ${esc(m.name)}">Delete</button></td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No stock yet. Add your first material above.</p>`;
+}
+function endStock(){sEdit=null;$("sSave").textContent="Save item";$("sCancel").hidden=true;$("sTitle").textContent="Add stock item";["sname","sqty","scost","ssell","snotes"].forEach(i=>$(i).value="");$("sunit").value="pcs";$("scat").selectedIndex=0}
+$("sf").addEventListener("submit",async e=>{e.preventDefault();const m=$("smsg");
+  const b={name:$("sname").value,qty:parseInt($("sqty").value||0),unit_cost:parseFloat($("scost").value||0),category:$("scat").value,unit:$("sunit").value||"pcs",selling_price:parseFloat($("ssell").value||0),notes:$("snotes").value};
+  try{await api(sEdit?"/api/materials/"+sEdit:"/api/materials",{method:sEdit?"PUT":"POST",headers:J,body:JSON.stringify(b)});
+    m.className="msg";m.textContent=sEdit?"Updated.":"Saved.";endStock();loadStock()}
+  catch{m.className="msg err";m.textContent="Could not save. Check the fields and that the server is running."}});
+$("stock").addEventListener("click",async e=>{
+  const d=e.target.dataset;
+  if(d.sedit){const m=mats.find(x=>x.id===+d.sedit);if(!m)return;sEdit=m.id;$("sname").value=m.name;$("sqty").value=m.qty;$("scost").value=m.unit_cost;$("scat").value=m.category||"Other";$("sunit").value=m.unit||"pcs";$("ssell").value=m.selling_price||0;$("snotes").value=m.notes||"";
+    $("sSave").textContent="Update item";$("sCancel").hidden=false;$("sTitle").textContent="Edit stock item";$("sf").scrollIntoView({behavior:"smooth"});return}
+  if(d.sdel&&confirm("Delete this item?")){await fetch("/api/materials/"+d.sdel,{method:"DELETE"});loadStock()}});
+$("sCancel").onclick=endStock;
+document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>go(b.dataset.v));
+const h=new Date().getHours();$("hi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Unnati ✿";
+go("dash");
+</script>
+</body>
+</html>
