@@ -1,3 +1,5 @@
+Requirements · TXT
 fastapi
 uvicorn
 psycopg2-binary
+
