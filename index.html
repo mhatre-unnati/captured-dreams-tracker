@@ -70,11 +70,13 @@ aside{overflow:hidden}.fl1{width:190px;height:190px;right:-60px;bottom:-40px;col
  <div class="logo"><div class="mono">CD</div><div><div class="brand">Captured Dreams</div><div class="by">by Unnati</div></div></div>
  <nav id="nav">
   <button class="nb on" data-v="dash"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
+  <button class="nb" data-v="orders"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders placed <span class="low" id="ob"></span></button>
   <button class="nb" data-v="mehendi"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c4 3 6 7 0 18C6 10 8 6 12 3z"/><path d="M12 8v8"/></svg>Mehendi orders</button>
   <button class="nb" data-v="craft"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Craft materials</button>
   <button class="nb" data-v="stock"><svg class="i" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Stock</button>
   <button class="nb" data-v="report"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
  </nav>
+ <button class="nb" id="lo" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Sign out</button>
  <svg class="fl fl1" viewBox="0 0 100 100" aria-hidden="true"><use href="#fl"/></svg><svg class="fl fl2" viewBox="0 0 100 100" aria-hidden="true"><use href="#fl"/></svg>
  <div class="tagline">MEHENDI • RESIN ART<br>FOREVER BOUQUETS • CRAFTS</div>
 </aside>
@@ -92,6 +94,8 @@ aside{overflow:hidden}.fl1{width:190px;height:190px;right:-60px;bottom:-40px;col
   <section class="panel"><h2>Low stock</h2><div id="low"></div></section>
  </div>
 </div>
+<div id="v-orders" hidden>
+<section class="panel" id="rp" hidden><h2 id="rpt" style="margin-bottom:8px"></h2><label>Your reply<textarea id="rpx" rows="4" maxlength="1000" style="font:inherit;padding:9px 10px;border:1px solid #d8cddc;border-radius:8px"></textarea></label><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="save" id="rpw" type="button">Send on WhatsApp</button><button class="ghost" id="rps" type="button">Save reply only</button><button class="ghost" id="rpc" type="button">Cancel</button></div><div class="msg" id="rpm" role="status"></div></section><section class="panel"><div class="tools"><h2 style="margin:0">Orders placed</h2><select id="ofil" aria-label="Filter by section"><option value="">All sections</option><option value="mehendi">Mehendi</option><option value="craft">Craft</option></select></div><div class="table" id="olist"></div></section></div>
 <div id="v-entries" hidden>
  <section class="panel"><h2 id="formTitle"></h2>
   <form id="f">
@@ -135,11 +139,11 @@ const $=id=>document.getElementById(id);
 const rs=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const J={"Content-Type":"application/json"};
-const api=(u,o)=>fetch(u,o).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const api=(u,o)=>fetch(u,o).then(r=>{if(r.status===401){location.href="/login";throw new Error(401)}if(!r.ok)throw new Error(r.status);return r.json()});
 const pl=(i,e)=>{const p=i-e;return `<b class="${p>=0?"in":"out"}">${p>=0?"Profit ":"Loss "}${rs(Math.abs(p))}</b>`};
 const mon=k=>new Date(k+"-01").toLocaleString("en-IN",{month:"short",year:"numeric"});
 const short=n=>n>=100000?(n/100000).toFixed(1)+"L":n>=1000?(n/1000).toFixed(n%1000?1:0)+"k":Math.round(n);
-const titles={dash:"Dashboard",mehendi:"Mehendi orders",craft:"Craft materials",stock:"Stock",report:"Reports"};
+const titles={dash:"Dashboard",mehendi:"Mehendi orders",craft:"Craft materials",stock:"Stock",report:"Reports",orders:"Orders placed"};
 const cfg={mehendi:{title:"Add a mehendi order",list:"Mehendi entries",ph:"e.g. Bridal mehendi, Priya",kinds:[["income","Payment received"],["expense","Expense (cones, travel)"]]},
  craft:{title:"Add a craft materials entry",list:"Craft materials entries",ph:"e.g. Resin kit, 10 pieces",kinds:[["income","Sale"],["expense","Purchase (stock)"]]}};
 let view="dash",section="mehendi",editId=null,cur=[],sEdit=null,mats=[];
@@ -147,8 +151,8 @@ $("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day
 
 function go(v){
   view=v;$("pg").textContent=titles[v];document.querySelectorAll(".nb").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  $("v-dash").hidden=v!=="dash";$("v-entries").hidden=!(v==="mehendi"||v==="craft");$("v-stock").hidden=v!=="stock";$("v-report").hidden=v!=="report";
-  if(v==="dash")loadDash();else if(v==="report")loadReport();
+  $("v-dash").hidden=v!=="dash";$("v-entries").hidden=!(v==="mehendi"||v==="craft");$("v-stock").hidden=v!=="stock";$("v-report").hidden=v!=="report";$("v-orders").hidden=v!=="orders";
+  if(v==="dash")loadDash();else if(v==="report")loadReport();else if(v==="orders")loadOrders();
   else if(v==="stock"){endStock();loadStock()}
   else{section=v;const c=cfg[v];$("listTitle").textContent=c.list;$("name").placeholder=c.ph;
     $("kind").innerHTML=c.kinds.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("");endEdit();loadEntries()}
@@ -243,8 +247,36 @@ $("stock").addEventListener("click",async e=>{
     $("sSave").textContent="Update item";$("sCancel").hidden=false;$("sTitle").textContent="Edit stock item";$("sf").scrollIntoView({behavior:"smooth"});return}
   if(d.sdel&&confirm("Delete this item?")){await fetch("/api/materials/"+d.sdel,{method:"DELETE"});loadStock()}});
 $("sCancel").onclick=endStock;
-document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll(".nb[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 const h=new Date().getHours();$("hi").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Unnati ✿";
+const STAT=["New","Confirmed","Completed","Cancelled"];
+async function loadOrders(){
+  try{
+  let o=await api("/api/admin/orders");ORD=o;$("ob").textContent=o.filter(x=>x.status==="New").length||"";
+  const f=$("ofil").value;if(f)o=o.filter(x=>x.section===f);
+  $("olist").innerHTML=o.length?`<table><thead><tr><th>#</th><th>Customer</th><th>Section</th><th>Order</th><th>Needed on</th><th>Details</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody>`+o.map(x=>`<tr><td>${x.id}</td><td>${esc(x.full_name)}<br><small class="empty">${esc(x.phone||x.username)}</small></td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.item)} × ${x.qty}</td><td>${esc(x.needed_on)}</td><td>${esc(x.location)}${x.notes?`<br><small class="empty">${esc(x.notes)}</small>`:""}</td><td>${x.whatsapp?`<a href="https://wa.me/${esc(x.whatsapp)}" target="_blank" rel="noopener">+${esc(x.whatsapp)}</a>`:"—"}<br><button class="del ed" data-reply="${x.id}">Reply</button>${x.admin_reply?`<br><small class="empty">Replied</small>`:""}</td><td><select data-os="${x.id}" aria-label="Status of order ${x.id}">${STAT.map(s=>`<option${s===x.status?" selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No orders yet.</p>`;
+  }catch{$("olist").innerHTML=`<p class="out">Could not load orders.</p>`}
+}
+$("ofil").onchange=loadOrders;
+let ORD=[],RID=null;
+$("olist").addEventListener("click",e=>{const id=e.target.dataset.reply;if(!id)return;const x=ORD.find(o=>o.id===+id);if(!x)return;RID=x.id;
+  $("rpt").textContent=`Reply to ${x.full_name} · ${x.whatsapp?"+"+x.whatsapp:"no WhatsApp number"} (order #${x.id})`;
+  $("rpx").value=x.admin_reply||"";$("rpm").textContent="";$("rp").hidden=false;$("rp").scrollIntoView({behavior:"smooth"});$("rpx").focus()});
+async function saveReply(){const t=$("rpx").value.trim();if(!t){$("rpm").textContent="Write a reply first.";return null}
+  await api("/api/admin/orders/"+RID+"/reply",{method:"PUT",headers:J,body:JSON.stringify({reply:t})});return t}
+$("rps").onclick=async()=>{try{if(await saveReply()){$("rpm").textContent="Saved. The customer can also see it in My orders.";loadOrders()}}catch{$("rpm").textContent="Could not save."}};
+$("rpw").onclick=async()=>{const x=ORD.find(o=>o.id===RID);if(!x)return;
+  const w=x.whatsapp?window.open("about:blank","_blank"):null;if(w)w.opener=null;
+  try{const t=await saveReply();if(!t){if(w)w.close();return}
+    if(!x.whatsapp){$("rpm").textContent="Saved, but this order has no WhatsApp number.";return}
+    if(!w){$("rpm").textContent="Saved. Your browser blocked the new tab, so allow pop-ups for this site and press the button again.";return}
+    w.location.href="https://wa.me/"+x.whatsapp+"?text="+encodeURIComponent(`Hi ${x.full_name}, about your ${x.item} order #${x.id}: ${t}\n\n- Captured Dreams by Unnati`);
+    $("rpm").textContent="Saved. WhatsApp opened, press Send there.";loadOrders()}
+  catch{if(w)w.close();$("rpm").textContent="Could not save."}};
+$("rpc").onclick=()=>{$("rp").hidden=true};
+$("olist").addEventListener("change",async e=>{const id=e.target.dataset.os;if(!id)return;await api("/api/admin/orders/"+id+"/status",{method:"PUT",headers:J,body:JSON.stringify({status:e.target.value})});loadOrders()});
+$("lo").onclick=async()=>{await fetch("/api/logout",{method:"POST"});location.href="/login"};
+api("/api/admin/orders").then(o=>{$("ob").textContent=o.filter(x=>x.status==="New").length||""}).catch(()=>{});
 go("dash");
 </script>
 </body>

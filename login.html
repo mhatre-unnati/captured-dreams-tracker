@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · Captured Dreams by Unnati</title>
+<style>
+:root{--plum:#5b2a4a;--rose:#c2577a;--gold:#c9a24d;--line:#f0dfe5;--ink:#2b1d2a;--muted:#75687a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#3b1630,#8a3b63);font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);padding:16px}
+.card{background:#fffdfb;border-radius:18px;padding:30px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mono{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#3b1630;display:grid;place-items:center;font:700 1.2rem Georgia,serif;margin:0 auto 10px}
+h1{font:600 1.5rem Palatino,Georgia,serif;color:var(--plum);text-align:center;margin:0}.by{text-align:center;font-style:italic;color:var(--rose);margin-bottom:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}.tabs button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}.tabs .on{border-color:var(--rose);background:#fbe3ea;color:var(--plum)}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;margin-bottom:12px}
+input{font:inherit;padding:10px;border:1px solid #d8cddc;border-radius:8px}
+.go{width:100%;background:var(--plum);color:#fff;border:0;border-radius:8px;padding:12px;font:inherit;font-weight:600;cursor:pointer}.go:hover{background:var(--rose)}
+.msg{min-height:1.3em;font-size:.88rem;color:#b3321f;margin-top:10px}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body><div class="card"><div class="mono">CD</div><h1>Captured Dreams</h1><div class="by">by Unnati ✿</div>
+<div class="tabs"><button id="t1" class="on" type="button">Sign in</button><button id="t2" type="button">Create account</button></div>
+<form id="f">
+<label>Username<input id="u" required minlength="3" maxlength="30" autocomplete="username"></label>
+<div id="extra" hidden><label>WhatsApp number<input id="wa" type="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 98xxxxxxxx"></label></div>
+<label>Password<input id="p" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label>
+<button class="go" id="go" type="submit">Sign in</button><div class="msg" id="m" role="status"></div></form></div>
+<script>
+const $=i=>document.getElementById(i);let reg=false;
+function mode(r){reg=r;$("t1").classList.toggle("on",!r);$("t2").classList.toggle("on",r);$("extra").hidden=!r;$("wa").required=r;$("go").textContent=r?"Create account":"Sign in";$("p").autocomplete=r?"new-password":"current-password";$("m").textContent=""}
+$("t1").onclick=()=>mode(false);$("t2").onclick=()=>mode(true);
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===422?"Please fill in every field. Username: 3-30 letters, numbers or _. Password: 8+ characters.":(j.detail||"Something went wrong"));return j}
+$("f").addEventListener("submit",async e=>{e.preventDefault();$("m").textContent="";
+  try{const c={username:$("u").value.trim(),password:$("p").value};
+    if(reg)await post("/api/register",{...c,whatsapp:$("wa").value});
+    await post("/api/login",c);location.href="/"}
+  catch(err){$("m").textContent=err.message}});
+</script></body></html>

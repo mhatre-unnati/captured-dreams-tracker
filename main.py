@@ -1,12 +1,18 @@
 import csv
 import io
+import hashlib
+import hmac
 import os
+import re
+import secrets
+import time
+from datetime import datetime, timedelta, timezone
 import sqlite3
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 BASE = Path(__file__).parent
@@ -28,7 +34,7 @@ if PG:
     import psycopg2
     import psycopg2.extras
 
-app = FastAPI(title="Captured Dreams by Unnati")
+app = FastAPI(title="Captured Dreams by Unnati", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 def _conn():
@@ -99,6 +105,200 @@ for col, ddl in (("category", "TEXT DEFAULT 'Other'"),
         execute(f"ALTER TABLE stock_items ADD COLUMN {col} {ddl}")
 
 
+# ---------- Users, sessions and orders ----------
+for ddl in (
+    f"CREATE TABLE IF NOT EXISTS users (id {ID}, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', full_name TEXT NOT NULL DEFAULT '', phone TEXT DEFAULT '', created_at TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires TEXT NOT NULL)",
+    f"CREATE TABLE IF NOT EXISTS orders (id {ID}, user_id INTEGER NOT NULL, section TEXT NOT NULL, item TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 1, needed_on TEXT NOT NULL, location TEXT DEFAULT '', notes TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'New', created_at TEXT NOT NULL)",
+):
+    execute(ddl)
+
+# Add the WhatsApp and reply columns to an existing orders table without touching old rows
+for col in ("whatsapp", "admin_reply", "replied_at"):
+    if PG:
+        execute(f"ALTER TABLE orders ADD COLUMN IF NOT EXISTS {col} TEXT DEFAULT ''")
+    elif col not in {r["name"] for r in query("PRAGMA table_info(orders)")}:
+        execute(f"ALTER TABLE orders ADD COLUMN {col} TEXT DEFAULT ''")
+
+COOKIE_SECURE = os.environ.get("COOKIE_SECURE") == "1"  # set to 1 once the site runs on HTTPS
+SESSION_HOURS = 8
+FAILS = {}
+
+
+def now(offset_hours=0):
+    return (datetime.now(timezone.utc) + timedelta(hours=offset_hours)).strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def hash_pw(pw, salt=None):
+    salt = salt or secrets.token_hex(16)
+    return salt + "$" + hashlib.pbkdf2_hmac("sha256", pw.encode(), bytes.fromhex(salt), 200_000).hex()
+
+
+def check_pw(pw, stored):
+    return hmac.compare_digest(hash_pw(pw, stored.split("$", 1)[0]), stored)
+
+
+def _th(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def current_user(request):
+    token = request.cookies.get("session")
+    if not token:
+        return None
+    rows = query(
+        "SELECT u.id, u.username, u.role, u.full_name, u.phone FROM sessions s JOIN users u ON u.id = s.user_id "
+        "WHERE s.token_hash = ? AND s.expires > ?", (_th(token), now()))
+    return rows[0] if rows else None
+
+
+OPEN_API = ("/api/login", "/api/register")
+ADMIN_ONLY = ("/api/entries", "/api/materials", "/api/summary", "/api/export", "/api/admin")
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and path not in OPEN_API:  # every API route is locked unless listed as open
+        user = current_user(request)
+        if not user:
+            return JSONResponse({"detail": "Please sign in"}, status_code=401)
+        if path.startswith(ADMIN_ONLY) and user["role"] != "admin":
+            return JSONResponse({"detail": "Admins only"}, status_code=403)
+        request.state.user = user
+    resp = await call_next(request)
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "same-origin"
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+class Cred(BaseModel):
+    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_]+$")
+    password: str = Field(min_length=8, max_length=128)
+
+
+class Reg(Cred):
+    whatsapp: str = Field(min_length=8, max_length=20)
+
+
+@app.post("/api/register")
+def register(r: Reg):
+    wa = wa_digits(r.whatsapp)
+    if not wa:
+        raise HTTPException(422, "Enter a valid WhatsApp number (with country code if it is not Indian)")
+    if query("SELECT 1 FROM users WHERE LOWER(username) = ?", (r.username.lower(),)):
+        raise HTTPException(409, "That username is taken")
+    execute("INSERT INTO users (username, password_hash, role, full_name, phone, created_at) VALUES (?,?,?,?,?,?)",
+            (r.username, hash_pw(r.password), "user", r.username, wa, now()))
+    return {"ok": True}
+
+
+@app.post("/api/login")
+def login(c: Cred, request: Request):
+    key = f"{request.client.host if request.client else '-'}:{c.username.lower()}"
+    t, n = FAILS.get(key, (time.time(), 0))
+    if time.time() - t > 600:
+        FAILS.pop(key, None); n = 0
+    if n >= 5:
+        raise HTTPException(429, "Too many attempts. Try again in 10 minutes.")
+    rows = query("SELECT * FROM users WHERE LOWER(username) = ?", (c.username.lower(),))
+    if not rows or not check_pw(c.password, rows[0]["password_hash"]):
+        FAILS[key] = (t, n + 1)
+        raise HTTPException(401, "Wrong username or password")
+    FAILS.pop(key, None)
+    token = secrets.token_urlsafe(32)
+    execute("DELETE FROM sessions WHERE expires < ?", (now(),))
+    execute("INSERT INTO sessions (token_hash, user_id, expires) VALUES (?,?,?)",
+            (_th(token), rows[0]["id"], now(SESSION_HOURS)))
+    resp = JSONResponse({"role": rows[0]["role"]})
+    resp.set_cookie("session", token, httponly=True, samesite="lax", secure=COOKIE_SECURE,
+                    max_age=SESSION_HOURS * 3600, path="/")
+    return resp
+
+
+@app.post("/api/logout")
+def logout(request: Request):
+    t = request.cookies.get("session")
+    if t:
+        execute("DELETE FROM sessions WHERE token_hash = ?", (_th(t),))
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie("session", path="/")
+    return resp
+
+
+@app.get("/api/me")
+def me(request: Request):
+    return request.state.user
+
+
+class OrderIn(BaseModel):
+    section: Literal["mehendi", "craft"]
+    item: str = Field(min_length=1, max_length=120)
+    qty: int = Field(ge=1, le=1000)
+    needed_on: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    location: str = Field(min_length=1, max_length=200)
+    notes: str = Field(min_length=1, max_length=500)
+    whatsapp: str = Field(min_length=8, max_length=20)
+
+
+class Status(BaseModel):
+    status: Literal["New", "Confirmed", "Completed", "Cancelled"]
+
+
+def wa_digits(s):
+    """Digits only, with country code. A plain 10-digit number is treated as Indian (+91)."""
+    d = re.sub(r"\D", "", s)
+    if len(d) == 10:
+        d = "91" + d
+    elif len(d) == 11 and d.startswith("0"):
+        d = "91" + d[1:]
+    return d if 10 <= len(d) <= 15 else None
+
+
+@app.post("/api/orders")
+def place_order(o: OrderIn, request: Request):
+    if not (o.item.strip() and o.location.strip() and o.notes.strip()):
+        raise HTTPException(422, "Please fill in every field")
+    wa = wa_digits(o.whatsapp)
+    if not wa:
+        raise HTTPException(422, "Enter a valid WhatsApp number (with country code if it is not Indian)")
+    new_id = execute(
+        "INSERT INTO orders (user_id, section, item, qty, needed_on, location, notes, status, created_at, whatsapp) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (request.state.user["id"], o.section, o.item.strip(), o.qty, o.needed_on, o.location.strip(), o.notes.strip(), "New", now(), wa),
+        returning=True)
+    return {"id": new_id}
+
+
+@app.get("/api/my-orders")
+def my_orders(request: Request):
+    return query("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (request.state.user["id"],))
+
+
+@app.get("/api/admin/orders")
+def all_orders():
+    return query("SELECT o.*, u.full_name, u.username, u.phone FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC")
+
+
+class Reply(BaseModel):
+    reply: str = Field(min_length=1, max_length=1000)
+
+
+@app.put("/api/admin/orders/{oid}/reply")
+def save_reply(oid: int, r: Reply):
+    if execute("UPDATE orders SET admin_reply = ?, replied_at = ? WHERE id = ?", (r.reply.strip(), now(), oid)) == 0:
+        raise HTTPException(404, "Order not found")
+    return {"updated": oid}
+
+
+@app.put("/api/admin/orders/{oid}/status")
+def set_status(oid: int, s: Status):
+    if execute("UPDATE orders SET status = ? WHERE id = ?", (s.status, oid)) == 0:
+        raise HTTPException(404, "Order not found")
+    return {"updated": oid}
+
+
 class Entry(BaseModel):
     section: Literal["mehendi", "craft"]
     order_name: str = Field(min_length=1, max_length=120)
@@ -136,10 +336,17 @@ def fetch(section, q, start, end):
     return query(sql, args)
 
 
-@app.get("/")
-def home():
-    return FileResponse(BASE / "index.html")
+@app.get("/login")
+def login_page():
+    return FileResponse(BASE / "login.html")
 
+
+@app.get("/")
+def home(request: Request):
+    u = current_user(request)
+    if not u:
+        return FileResponse(BASE / "home.html")
+    return FileResponse(BASE / ("index.html" if u["role"] == "admin" else "shop.html"))
 
 @app.get("/api/entries")
 def list_entries(section: Optional[str] = None, q: Optional[str] = None,

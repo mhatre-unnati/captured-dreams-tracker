@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Place an order · Captured Dreams by Unnati</title>
+<style>
+:root{--bg:#fdf1f4;--plum:#5b2a4a;--rose:#c2577a;--gold:#c9a24d;--line:#f0dfe5;--ink:#2b1d2a;--muted:#75687a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(135deg,#3b1630,#8a3b63);color:#fff;padding:16px}
+.in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.b{font:600 1.3rem Palatino,Georgia,serif}.b small{display:block;font:italic .85rem Georgia,serif;color:#f1bfd0}
+.so{background:none;border:1px solid #f1bfd0;color:#fff;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+main{max-width:820px;margin:0 auto;padding:20px 16px}
+h2{font:600 1.15rem Palatino,Georgia,serif;color:var(--plum);margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}.tab span{display:block;font-weight:400;font-size:.82rem}
+.tab.on{border-color:var(--rose);background:#fbe3ea;color:var(--plum)}
+.panel{background:#fffdfb;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid #d8cddc;border-radius:8px;background:#fff;color:var(--ink)}
+.go{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;justify-self:start}.go:hover{background:var(--rose)}
+.msg{min-height:1.3em;font-size:.9rem;color:#23794a}.msg.err{color:#b3321f}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.78rem;text-transform:uppercase}
+.chip{border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:#f3e4ec;color:var(--plum)}.empty{color:var(--muted)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<header><div class="in"><div class="b">Captured Dreams<small>by Unnati ✿ <span id="who"></span></small></div><button class="so" id="lo" type="button">Sign out</button></div></header>
+<main>
+<h2>What would you like to order?</h2>
+<div class="tabs"><button class="tab on" data-s="mehendi" type="button">Mehendi<span>Bridal, party, festival</span></button><button class="tab" data-s="craft" type="button">Craft<span>Resin art, bouquets, gifts</span></button></div>
+<section class="panel"><form id="f"><p class="empty full" style="margin:0">All fields are required.</p>
+<label>What do you want<select id="it" required></select></label>
+<label><span id="lq"></span><input id="q" type="number" min="1" max="1000" value="1" required></label>
+<label><span id="ln"></span><input id="nd" type="date" required></label>
+<label><span id="ll"></span><input id="lc" maxlength="200" required></label>
+<label>Your WhatsApp number<input id="wa" type="tel" required maxlength="20" placeholder="e.g. 98xxxxxxxx" autocomplete="tel"></label>
+<label class="full">Details for your order (design, colours, timing)<textarea id="nt" rows="3" maxlength="500" required></textarea></label>
+<button class="go" type="submit">Place order</button><div class="msg full" id="m" role="status"></div></form></section>
+<section class="panel"><h2>My orders</h2><div class="table" id="my"></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cfg={mehendi:{items:["Bridal mehendi","Engagement / party","Arabic design","Simple / festival","Other"],q:"Number of people",n:"Event date",l:"Event location"},
+ craft:{items:["Resin art","Forever bouquet","Gift hamper","Custom craft","Other"],q:"Quantity",n:"Needed by",l:"Delivery address"}};
+let s="mehendi";
+async function api(u,o){const r=await fetch(u,o);if(r.status===401){location.href="/login";throw 0}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail&&typeof j.detail==="string"?j.detail:"Please check the form");return j}
+function setS(x){s=x;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.s===x));const c=cfg[x];
+  $("it").innerHTML=c.items.map(i=>`<option>${i}</option>`).join("");$("lq").textContent=c.q;$("ln").textContent=c.n;$("ll").textContent=c.l;$("m").textContent=""}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setS(t.dataset.s));
+async function load(){const o=await api("/api/my-orders");if(o.length&&!$("wa").value)$("wa").value=o[0].whatsapp?"+"+o[0].whatsapp:"";
+  $("my").innerHTML=o.length?`<table><thead><tr><th>Order</th><th>Section</th><th>Needed on</th><th>Status</th><th>Reply from Unnati</th></tr></thead><tbody>`+o.map(x=>`<tr><td>${esc(x.item)} × ${x.qty}</td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.needed_on)}</td><td>${esc(x.status)}</td><td>${x.admin_reply?esc(x.admin_reply):"—"}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">You haven't placed an order yet.</p>`}
+$("f").addEventListener("submit",async e=>{e.preventDefault();const m=$("m");m.className="msg full";
+  try{await api("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({section:s,item:$("it").value,qty:parseInt($("q").value),needed_on:$("nd").value,location:$("lc").value,notes:$("nt").value,whatsapp:$("wa").value})});
+    m.textContent="Order placed! Unnati will confirm it soon.";$("lc").value="";$("nt").value="";$("q").value=1;load()}
+  catch(err){m.className="msg full err";m.textContent=err.message||"Could not place the order."}});
+$("lo").onclick=async()=>{await fetch("/api/logout",{method:"POST"});location.href="/login"};
+$("nd").min=new Date().toISOString().slice(0,10);
+api("/api/me").then(u=>{$("who").textContent="· "+u.full_name;if(!$("wa").value&&u.phone)$("wa").value="+"+u.phone});
+setS("mehendi");load();
+</script></body></html>
