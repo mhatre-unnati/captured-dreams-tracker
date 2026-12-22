@@ -1,7 +1,19 @@
+# Python
 venv/
+.venv/
 __pycache__/
-*.db
+*.pyc
+
+# Secrets and private data (never commit these)
 .env
+.env.*
+*.db
+*.sqlite3
 *.csv
+
+# Old copies and editor files
 main_old.py
 index_updated.html
+*.bak
+.vscode/
+.DS_Store

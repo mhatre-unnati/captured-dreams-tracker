@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: captured-dreams
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: BUSINESS_WHATSAPP
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.8

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 BASE = Path(__file__).parent
@@ -119,6 +119,10 @@ for col in ("whatsapp", "admin_reply", "replied_at"):
         execute(f"ALTER TABLE orders ADD COLUMN IF NOT EXISTS {col} TEXT DEFAULT ''")
     elif col not in {r["name"] for r in query("PRAGMA table_info(orders)")}:
         execute(f"ALTER TABLE orders ADD COLUMN {col} TEXT DEFAULT ''")
+
+if PG:  # Supabase also exposes public tables over its own web API. With row security on and no policies, only this server can read them.
+    for t in ("entries", "stock_items", "users", "sessions", "orders"):
+        execute(f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY")
 
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE") == "1"  # set to 1 once the site runs on HTTPS
 SESSION_HOURS = 8
@@ -336,6 +340,21 @@ def fetch(section, q, start, end):
     return query(sql, args)
 
 
+def render_home():
+    html = (BASE / "home.html").read_text(encoding="utf-8")
+    wa = re.sub(r"\D", "", os.environ.get("BUSINESS_WHATSAPP", ""))  # optional: your own WhatsApp number
+    if wa:
+        html = html.replace("{{WA_LINK}}", "https://wa.me/" + wa)
+    else:
+        html = re.sub(r"<!--WA-->.*?<!--/WA-->", "", html, flags=re.S)
+    return HTMLResponse(html)
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
 @app.get("/login")
 def login_page():
     return FileResponse(BASE / "login.html")
@@ -345,8 +364,9 @@ def login_page():
 def home(request: Request):
     u = current_user(request)
     if not u:
-        return FileResponse(BASE / "home.html")
+        return render_home()
     return FileResponse(BASE / ("index.html" if u["role"] == "admin" else "shop.html"))
+
 
 @app.get("/api/entries")
 def list_entries(section: Optional[str] = None, q: Optional[str] = None,
