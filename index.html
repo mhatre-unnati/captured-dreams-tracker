@@ -93,6 +93,7 @@ aside{overflow:hidden}.fl1{width:190px;height:190px;right:-60px;bottom:-40px;col
   <section class="panel"><h2>Recent entries</h2><div class="table" id="recent"></div></section>
   <section class="panel"><h2>Low stock</h2><div id="low"></div></section>
  </div>
+ <section class="panel"><h2>Pending payments</h2><div class="table" id="pend"></div></section>
 </div>
 <div id="v-orders" hidden>
 <section class="panel" id="rp" hidden><h2 id="rpt" style="margin-bottom:8px"></h2><label>Your reply<textarea id="rpx" rows="4" maxlength="1000" style="font:inherit;padding:9px 10px;border:1px solid #d8cddc;border-radius:8px"></textarea></label><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="save" id="rpw" type="button">Send on WhatsApp</button><button class="ghost" id="rps" type="button">Save reply only</button><button class="ghost" id="rpc" type="button">Cancel</button></div><div class="msg" id="rpm" role="status"></div></section><section class="panel"><div class="tools"><h2 style="margin:0">Orders placed</h2><select id="ofil" aria-label="Filter by section"><option value="">All sections</option><option value="mehendi">Mehendi</option><option value="craft">Craft</option></select></div><div class="table" id="olist"></div></section></div>
@@ -168,13 +169,13 @@ function chart(g,ks){
 }
 async function loadDash(){
   try{
-  const [all,m]=await Promise.all([api("/api/entries"),api("/api/materials")]);
+  const [all,m,ords]=await Promise.all([api("/api/entries"),api("/api/materials"),api("/api/admin/orders")]);
   const t={mehendi:{income:0,expense:0},craft:{income:0,expense:0}};all.forEach(r=>t[r.section][r.kind]+=r.amount);
-  const I=t.mehendi.income+t.craft.income,E=t.mehendi.expense+t.craft.expense,P=I-E,low=m.filter(x=>x.qty<=5);
+  const I=t.mehendi.income+t.craft.income,E=t.mehendi.expense+t.craft.expense,P=I-E,low=m.filter(x=>x.qty<=5);const live=ords.filter(o=>(o.status==="Confirmed"||o.status==="Completed")&&o.amount>0),paid=live.filter(o=>o.payment_status==="Paid"),pend=live.filter(o=>o.payment_status!=="Paid"),sum=a=>a.reduce((s,o)=>s+o.amount,0);
   $("top").innerHTML=`<div class="kpi"><small>Total income</small><b class="in">${rs(I)}</b><span>${all.filter(r=>r.kind==="income").length} payments</span></div>
    <div class="kpi e"><small>Total expenses</small><b class="out">${rs(E)}</b><span>${all.filter(r=>r.kind==="expense").length} expenses</span></div>
    <div class="kpi p"><small>${P>=0?"Net profit":"Net loss"}</small><b class="${P>=0?"in":"out"}">${rs(Math.abs(P))}</b><span>${I>0?Math.round(P/I*100)+"% margin":"No income yet"}</span></div>
-   <div class="kpi s"><small>Stock items</small><b>${m.length}</b><span>${low.length} running low</span></div>`;
+   <div class="kpi s"><small>Stock items</small><b>${m.length}</b><span>${low.length} running low</span></div><div class="kpi"><small>Paid orders</small><b class="in">${rs(sum(paid))}</b><span>${paid.length} orders paid</span></div><div class="kpi e"><small>Pending payments</small><b class="out">${rs(sum(pend))}</b><span>${pend.length} orders waiting</span></div>`;
   const pc=I>0?Math.round(t.mehendi.income/I*100):0;
   $("split").innerHTML=`<div class="donut" style="background:${I>0?`conic-gradient(var(--rose) 0 ${pc}%,var(--gold) ${pc}% 100%)`:"#ece6ee"}"><span>${rs(I)}<small>total income</small></span></div>
    <div class="srow"><span><i class="dot" style="background:var(--rose)"></i>Mehendi orders</span>${pl(t.mehendi.income,t.mehendi.expense)}</div>
@@ -183,6 +184,7 @@ async function loadDash(){
   const ks=Object.keys(g).sort().slice(-6);
   $("chart").innerHTML=ks.length?chart(g,ks):`<p class="empty">The chart appears after your first entry.</p>`;
   $("low").innerHTML=low.length?low.map(x=>`<div class="srow"><span>${esc(x.name)}</span><span class="low">${x.qty} ${esc(x.unit||"")} left</span></div>`).join(""):`<p class="empty">Nothing is running low.</p>`;
+  $("pend").innerHTML=pend.length?`<table><thead><tr><th>Customer</th><th>Order</th><th class="r">Amount</th><th></th></tr></thead><tbody>`+pend.map(o=>`<tr><td>${esc(o.full_name)}</td><td>${esc(o.item)} (#${o.id})</td><td class="amt out">${rs(o.amount)}</td><td>${o.whatsapp?`<a href="https://wa.me/${esc(o.whatsapp)}?text=${encodeURIComponent("Hi "+o.full_name+", a gentle reminder: Rs "+o.amount+" is pending for your "+o.item+" order #"+o.id+". Thank you! - Captured Dreams by Unnati")}" target="_blank" rel="noopener">Remind on WhatsApp</a>`:""}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No pending payments.</p>`;
   $("recent").innerHTML=all.length?`<table><thead><tr><th>Order</th><th>Section</th><th>Date</th><th class="r">Amount</th></tr></thead><tbody>`+all.slice(0,6).map(r=>`<tr><td>${esc(r.order_name)}</td><td><span class="chip">${r.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(r.date)}</td><td class="amt ${r.kind==="income"?"in":"out"}">${r.kind==="income"?"+":"−"}${rs(r.amount)}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No entries yet.</p>`;
   }catch{$("top").innerHTML=`<p class="out">Could not load data. Check that the server is running.</p>`}
 }
@@ -254,10 +256,14 @@ async function loadOrders(){
   try{
   let o=await api("/api/admin/orders");ORD=o;$("ob").textContent=o.filter(x=>x.status==="New").length||"";
   const f=$("ofil").value;if(f)o=o.filter(x=>x.section===f);
-  $("olist").innerHTML=o.length?`<table><thead><tr><th>#</th><th>Customer</th><th>Section</th><th>Order</th><th>Needed on</th><th>Details</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody>`+o.map(x=>`<tr><td>${x.id}</td><td>${esc(x.full_name)}<br><small class="empty">${esc(x.phone||x.username)}</small></td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.item)} × ${x.qty}</td><td>${esc(x.needed_on)}</td><td>${esc(x.location)}${x.notes?`<br><small class="empty">${esc(x.notes)}</small>`:""}</td><td>${x.whatsapp?`<a href="https://wa.me/${esc(x.whatsapp)}" target="_blank" rel="noopener">+${esc(x.whatsapp)}</a>`:"—"}<br><button class="del ed" data-reply="${x.id}">Reply</button>${x.admin_reply?`<br><small class="empty">Replied</small>`:""}</td><td><select data-os="${x.id}" aria-label="Status of order ${x.id}">${STAT.map(s=>`<option${s===x.status?" selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No orders yet.</p>`;
+  $("olist").innerHTML=o.length?`<table><thead><tr><th>#</th><th>Customer</th><th>Section</th><th>Order</th><th>Needed on</th><th>Details</th><th>WhatsApp</th><th>Status</th><th>Amount (₹)</th><th>Payment</th></tr></thead><tbody>`+o.map(x=>`<tr><td>${x.id}</td><td>${esc(x.full_name)}<br><small class="empty">${esc(x.phone||x.username)}</small></td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.item)} × ${x.qty}</td><td>${esc(x.needed_on)}</td><td>${esc(x.location)}${x.notes?`<br><small class="empty">${esc(x.notes)}</small>`:""}</td><td>${x.whatsapp?`<a href="https://wa.me/${esc(x.whatsapp)}" target="_blank" rel="noopener">+${esc(x.whatsapp)}</a>`:"—"}<br><button class="del ed" data-reply="${x.id}">Reply</button>${x.admin_reply?`<br><small class="empty">Replied</small>`:""}</td><td><select data-os="${x.id}" aria-label="Status of order ${x.id}">${STAT.map(s=>`<option${s===x.status?" selected":""}>${s}</option>`).join("")}</select></td><td><input type="number" min="0" step="0.01" data-amt="${x.id}" value="${x.amount||""}" aria-label="Amount for order ${x.id}" style="width:100px"></td><td><select data-pay="${x.id}" aria-label="Payment for order ${x.id}"><option${x.payment_status!=="Paid"?" selected":""}>Pending</option><option${x.payment_status==="Paid"?" selected":""}>Paid</option></select>${(x.status==="Confirmed"||x.status==="Completed")&&!(x.amount>0)?`<br><small class="out">Add amount</small>`:""}${x.payment_status==="Paid"&&(x.status==="Confirmed"||x.status==="Completed")&&x.amount>0?`<br><small class="in">Counted in income</small>`:""}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No orders yet.</p>`;
   }catch{$("olist").innerHTML=`<p class="out">Could not load orders.</p>`}
 }
 $("ofil").onchange=loadOrders;
+$("olist").addEventListener("change",async e=>{const id=e.target.dataset.amt||e.target.dataset.pay;if(!id)return;const row=e.target.closest("tr");
+  const amount=parseFloat(row.querySelector("[data-amt]").value)||0,payment_status=row.querySelector("[data-pay]").value;
+  try{await api("/api/admin/orders/"+id+"/payment",{method:"PUT",headers:J,body:JSON.stringify({amount,payment_status})})}catch{}
+  loadOrders()});
 let ORD=[],RID=null;
 $("olist").addEventListener("click",e=>{const id=e.target.dataset.reply;if(!id)return;const x=ORD.find(o=>o.id===+id);if(!x)return;RID=x.id;
   $("rpt").textContent=`Reply to ${x.full_name} · ${x.whatsapp?"+"+x.whatsapp:"no WhatsApp number"} (order #${x.id})`;

@@ -120,6 +120,16 @@ for col in ("whatsapp", "admin_reply", "replied_at"):
     elif col not in {r["name"] for r in query("PRAGMA table_info(orders)")}:
         execute(f"ALTER TABLE orders ADD COLUMN {col} TEXT DEFAULT ''")
 
+# Price and payment for each order, and a link from an income entry back to its order
+for tbl, col, ddl in (("orders", "amount", f"{REAL} DEFAULT 0"),
+                      ("orders", "payment_status", "TEXT DEFAULT 'Pending'"),
+                      ("orders", "paid_on", "TEXT DEFAULT ''"),
+                      ("entries", "order_id", "INTEGER")):
+    if PG:
+        execute(f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS {col} {ddl}")
+    elif col not in {r["name"] for r in query(f"PRAGMA table_info({tbl})")}:
+        execute(f"ALTER TABLE {tbl} ADD COLUMN {col} {ddl}")
+
 if PG:  # Supabase also exposes public tables over its own web API. With row security on and no policies, only this server can read them.
     for t in ("entries", "stock_items", "users", "sessions", "orders"):
         execute(f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY")
@@ -296,10 +306,48 @@ def save_reply(oid: int, r: Reply):
     return {"updated": oid}
 
 
+class Payment(BaseModel):
+    amount: float = Field(ge=0, le=10_000_000)
+    payment_status: Literal["Pending", "Paid"]
+
+
+def sync_order_entry(oid):
+    """A Confirmed or Completed order that is Paid and has an amount becomes an income entry.
+    Any other state removes that entry again, so the income figures always match the orders."""
+    rows = query("SELECT * FROM orders WHERE id = ?", (oid,))
+    if not rows:
+        return
+    o = rows[0]
+    linked = query("SELECT id FROM entries WHERE order_id = ?", (oid,))
+    counts = o["status"] in ("Confirmed", "Completed") and o["payment_status"] == "Paid" and (o["amount"] or 0) > 0
+    name = f"Order #{oid}: {o['item']}"[:120]
+    if counts and linked:
+        execute("UPDATE entries SET section = ?, order_name = ?, amount = ?, kind = ? WHERE id = ?",
+                (o["section"], name, o["amount"], "income", linked[0]["id"]))
+    elif counts:
+        execute("INSERT INTO entries (section, order_name, date, kind, amount, notes, order_id) VALUES (?,?,?,?,?,?,?)",
+                (o["section"], name, o["paid_on"] or now()[:10], "income", o["amount"], "Added automatically from a paid order", oid))
+    elif linked:
+        execute("DELETE FROM entries WHERE order_id = ?", (oid,))
+
+
 @app.put("/api/admin/orders/{oid}/status")
 def set_status(oid: int, s: Status):
     if execute("UPDATE orders SET status = ? WHERE id = ?", (s.status, oid)) == 0:
         raise HTTPException(404, "Order not found")
+    sync_order_entry(oid)
+    return {"updated": oid}
+
+
+@app.put("/api/admin/orders/{oid}/payment")
+def set_payment(oid: int, p: Payment):
+    rows = query("SELECT paid_on FROM orders WHERE id = ?", (oid,))
+    if not rows:
+        raise HTTPException(404, "Order not found")
+    paid_on = (rows[0]["paid_on"] or now()[:10]) if p.payment_status == "Paid" else ""
+    execute("UPDATE orders SET amount = ?, payment_status = ?, paid_on = ? WHERE id = ?",
+            (p.amount, p.payment_status, paid_on, oid))
+    sync_order_entry(oid)
     return {"updated": oid}
 
 
