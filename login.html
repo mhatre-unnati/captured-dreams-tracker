@@ -10,7 +10,8 @@ h1{font:600 1.5rem Palatino,Georgia,serif;color:var(--plum);text-align:center;ma
 label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;margin-bottom:12px}
 input{font:inherit;padding:10px;border:1px solid #d8cddc;border-radius:8px}
 .go{width:100%;background:var(--plum);color:#fff;border:0;border-radius:8px;padding:12px;font:inherit;font-weight:600;cursor:pointer}.go:hover{background:var(--rose)}
-.msg{min-height:1.3em;font-size:.88rem;color:#b3321f;margin-top:10px}[hidden]{display:none!important}
+.msg{min-height:1.3em;font-size:.88rem;color:#b3321f;margin-top:10px}
+.alt{text-align:center;margin:14px 0 0;font-size:.88rem}.alt a{color:var(--plum)}.hint{color:var(--muted);font-size:.88rem;margin:0 0 12px}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style></head><body><div class="card"><div class="mono">CD</div><h1>Captured Dreams</h1><div class="by">by Unnati ✿</div>
 <div class="tabs"><button id="t1" class="on" type="button">Sign in</button><button id="t2" type="button">Create account</button></div>
@@ -18,7 +19,9 @@ input{font:inherit;padding:10px;border:1px solid #d8cddc;border-radius:8px}
 <label>Username<input id="u" required minlength="3" maxlength="30" autocomplete="username"></label>
 <div id="extra" hidden><label>WhatsApp number<input id="wa" type="tel" maxlength="20" autocomplete="tel" placeholder="e.g. 98xxxxxxxx"></label></div>
 <label>Password<input id="p" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label>
-<button class="go" id="go" type="submit">Sign in</button><div class="msg" id="m" role="status"></div></form></div>
+<button class="go" id="go" type="submit">Sign in</button><div class="msg" id="m" role="status"></div></form>
+<form id="ff" hidden><p class="hint">Enter your username and the WhatsApp number on your account. Unnati will send you a reset link on WhatsApp.</p><label>Username<input id="fu" required minlength="3" maxlength="30" autocomplete="username"></label><label>WhatsApp number<input id="fw" type="tel" required maxlength="20" autocomplete="tel"></label><button class="go" type="submit">Request reset link</button><div class="msg" id="fm" role="status"></div></form>
+<p class="alt"><a href="#" id="fl">Forgot your password?</a></p></div>
 <script>
 const $=i=>document.getElementById(i);let reg=false;
 function mode(r){reg=r;$("t1").classList.toggle("on",!r);$("t2").classList.toggle("on",r);$("extra").hidden=!r;$("wa").required=r;$("go").textContent=r?"Create account":"Sign in";$("p").autocomplete=r?"new-password":"current-password";$("m").textContent=""}
@@ -30,4 +33,9 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();$("m").textContent
     if(reg)await post("/api/register",{...c,whatsapp:$("wa").value});
     await post("/api/login",c);location.href="/"}
   catch(err){$("m").textContent=err.message}});
+let fg=false;
+$("fl").onclick=e=>{e.preventDefault();fg=!fg;$("f").hidden=fg;$("ff").hidden=!fg;document.querySelector(".tabs").hidden=fg;$("fl").textContent=fg?"Back to sign in":"Forgot your password?";$("fm").textContent=""};
+$("ff").addEventListener("submit",async e=>{e.preventDefault();const m=$("fm");m.style.color="#23794a";m.textContent="";
+  try{await post("/api/forgot",{username:$("fu").value.trim(),whatsapp:$("fw").value});m.textContent="Request sent. If the details match an account, Unnati will send you a reset link on WhatsApp."}
+  catch(err){m.style.color="#b3321f";m.textContent=err.message}});
 </script></body></html>

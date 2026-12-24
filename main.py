@@ -13,6 +13,7 @@ from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 BASE = Path(__file__).parent
@@ -113,6 +114,8 @@ for ddl in (
 ):
     execute(ddl)
 
+execute(f"CREATE TABLE IF NOT EXISTS resets (id {ID}, user_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'Requested', token_hash TEXT DEFAULT '', expires TEXT DEFAULT '', created_at TEXT NOT NULL)")
+
 # Add the WhatsApp and reply columns to an existing orders table without touching old rows
 for col in ("whatsapp", "admin_reply", "replied_at"):
     if PG:
@@ -131,7 +134,7 @@ for tbl, col, ddl in (("orders", "amount", f"{REAL} DEFAULT 0"),
         execute(f"ALTER TABLE {tbl} ADD COLUMN {col} {ddl}")
 
 if PG:  # Supabase also exposes public tables over its own web API. With row security on and no policies, only this server can read them.
-    for t in ("entries", "stock_items", "users", "sessions", "orders"):
+    for t in ("entries", "stock_items", "users", "sessions", "orders", "resets"):
         execute(f"ALTER TABLE {t} ENABLE ROW LEVEL SECURITY")
 
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE") == "1"  # set to 1 once the site runs on HTTPS
@@ -166,7 +169,7 @@ def current_user(request):
     return rows[0] if rows else None
 
 
-OPEN_API = ("/api/login", "/api/register")
+OPEN_API = ("/api/login", "/api/register", "/api/forgot", "/api/reset")
 ADMIN_ONLY = ("/api/entries", "/api/materials", "/api/summary", "/api/export", "/api/admin")
 
 
@@ -184,7 +187,7 @@ async def guard(request: Request, call_next):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Referrer-Policy"] = "same-origin"
-    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["Cache-Control"] = "public, max-age=86400" if path.startswith("/gallery/") else "no-store"
     return resp
 
 
@@ -306,6 +309,74 @@ def save_reply(oid: int, r: Reply):
     return {"updated": oid}
 
 
+class Forgot(BaseModel):
+    username: str = Field(min_length=3, max_length=30)
+    whatsapp: str = Field(min_length=8, max_length=20)
+
+
+@app.post("/api/forgot")
+def forgot(f: Forgot, request: Request):
+    key = "forgot:" + (request.client.host if request.client else "-")
+    t, n = FAILS.get(key, (time.time(), 0))
+    if time.time() - t > 600:
+        t, n = time.time(), 0
+    if n >= 5:
+        raise HTTPException(429, "Too many requests. Try again in 10 minutes.")
+    FAILS[key] = (t, n + 1)
+    wa = wa_digits(f.whatsapp)
+    rows = query("SELECT id, phone FROM users WHERE LOWER(username) = ? AND role = ?", (f.username.lower(), "user"))
+    if rows and wa and rows[0]["phone"] == wa:  # same answer either way, so nobody can test which usernames exist
+        uid = rows[0]["id"]
+        execute("UPDATE resets SET status = ?, token_hash = ? WHERE user_id = ? AND status IN ('Requested', 'Sent')", ("Replaced", "", uid))
+        execute("INSERT INTO resets (user_id, status, created_at) VALUES (?,?,?)", (uid, "Requested", now()))
+    return {"ok": True}
+
+
+@app.get("/api/admin/resets")
+def list_resets():
+    return query("SELECT r.id, r.status, r.created_at, u.username, u.phone FROM resets r JOIN users u ON u.id = r.user_id "
+                 "WHERE r.status IN ('Requested', 'Sent') ORDER BY r.id DESC")
+
+
+@app.post("/api/admin/resets/{rid}/link")
+def make_reset_link(rid: int):
+    rows = query("SELECT r.id, u.phone, u.username FROM resets r JOIN users u ON u.id = r.user_id "
+                 "WHERE r.id = ? AND r.status IN ('Requested', 'Sent')", (rid,))
+    if not rows:
+        raise HTTPException(404, "Request not found")
+    token = secrets.token_urlsafe(32)
+    execute("UPDATE resets SET token_hash = ?, expires = ?, status = ? WHERE id = ?", (_th(token), now(1), "Sent", rid))
+    return {"token": token, "phone": rows[0]["phone"], "username": rows[0]["username"]}
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    password: str = Field(min_length=8, max_length=128)
+
+
+@app.post("/api/reset")
+def reset_password(r: ResetIn):
+    rows = query("SELECT id, user_id FROM resets WHERE token_hash = ? AND status = ? AND expires > ?", (_th(r.token), "Sent", now()))
+    if not rows:
+        raise HTTPException(400, "This link has expired or was already used. Ask Unnati for a new one.")
+    uid = rows[0]["user_id"]
+    execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_pw(r.password), uid))
+    execute("DELETE FROM sessions WHERE user_id = ?", (uid,))  # signs the account out everywhere
+    execute("UPDATE resets SET status = ?, token_hash = ? WHERE id = ?", ("Done", "", rows[0]["id"]))
+    return {"ok": True}
+
+
+@app.post("/api/orders/{oid}/cancel")
+def cancel_order(oid: int, request: Request):
+    rows = query("SELECT status FROM orders WHERE id = ? AND user_id = ?", (oid, request.state.user["id"]))
+    if not rows:
+        raise HTTPException(404, "Order not found")
+    if rows[0]["status"] != "New":
+        raise HTTPException(409, "This order is already being handled. Please message Unnati on WhatsApp to change or cancel it.")
+    execute("UPDATE orders SET status = ? WHERE id = ?", ("Cancelled", oid))
+    return {"cancelled": oid}
+
+
 class Payment(BaseModel):
     amount: float = Field(ge=0, le=10_000_000)
     payment_status: Literal["Pending", "Paid"]
@@ -388,6 +459,9 @@ def fetch(section, q, start, end):
     return query(sql, args)
 
 
+app.mount("/gallery", StaticFiles(directory=BASE / "gallery", check_dir=False), name="gallery")
+
+
 def render_home():
     html = (BASE / "home.html").read_text(encoding="utf-8")
     wa = re.sub(r"\D", "", os.environ.get("BUSINESS_WHATSAPP", ""))  # optional: your own WhatsApp number
@@ -406,6 +480,11 @@ def healthz():
 @app.get("/login")
 def login_page():
     return FileResponse(BASE / "login.html")
+
+
+@app.get("/reset")
+def reset_page():
+    return FileResponse(BASE / "reset.html")
 
 
 @app.get("/")

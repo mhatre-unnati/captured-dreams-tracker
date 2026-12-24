@@ -19,7 +19,7 @@ input,select,textarea{font:inherit;padding:9px 10px;border:1px solid #d8cddc;bor
 .go{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;justify-self:start}.go:hover{background:var(--rose)}
 .msg{min-height:1.3em;font-size:.9rem;color:#23794a}.msg.err{color:#b3321f}
 .table{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.78rem;text-transform:uppercase}
-.chip{border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:#f3e4ec;color:var(--plum)}.empty{color:var(--muted)}
+.cx{background:none;border:1px solid #d8a5b3;color:#b3321f;border-radius:6px;padding:3px 10px;font:inherit;cursor:pointer}.chip{border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;background:#f3e4ec;color:var(--plum)}.empty{color:var(--muted)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style></head><body>
 <header><div class="in"><div class="b">Captured Dreams<small>by Unnati ✿ <span id="who"></span></small></div><button class="so" id="lo" type="button">Sign out</button></div></header>
@@ -47,7 +47,7 @@ function setS(x){s=x;document.querySelectorAll(".tab").forEach(t=>t.classList.to
   $("it").innerHTML=c.items.map(i=>`<option>${i}</option>`).join("");$("lq").textContent=c.q;$("ln").textContent=c.n;$("ll").textContent=c.l;$("m").textContent=""}
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setS(t.dataset.s));
 async function load(){const o=await api("/api/my-orders");if(o.length&&!$("wa").value)$("wa").value=o[0].whatsapp?"+"+o[0].whatsapp:"";
-  $("my").innerHTML=o.length?`<table><thead><tr><th>Order</th><th>Section</th><th>Needed on</th><th>Status</th><th>Price</th><th>Payment</th><th>Reply from Unnati</th></tr></thead><tbody>`+o.map(x=>`<tr><td>${esc(x.item)} × ${x.qty}</td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.needed_on)}</td><td>${esc(x.status)}</td><td>${x.amount>0?"₹"+x.amount:"—"}</td><td>${x.amount>0?esc(x.payment_status):"—"}</td><td>${x.admin_reply?esc(x.admin_reply):"—"}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">You haven't placed an order yet.</p>`}
+  $("my").innerHTML=o.length?`<table><thead><tr><th>Order</th><th>Section</th><th>Needed on</th><th>Status</th><th>Price</th><th>Payment</th><th>Reply from Unnati</th><th></th></tr></thead><tbody>`+o.map(x=>`<tr><td>${esc(x.item)} × ${x.qty}</td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.needed_on)}</td><td>${esc(x.status)}</td><td>${x.amount>0?"₹"+x.amount:"—"}</td><td>${x.amount>0?esc(x.payment_status):"—"}</td><td>${x.admin_reply?esc(x.admin_reply):"—"}</td><td>${x.status==="New"?`<button class="cx" data-cancel="${x.id}" type="button">Cancel order</button>`:""}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">You haven't placed an order yet.</p>`}
 $("f").addEventListener("submit",async e=>{e.preventDefault();const m=$("m");m.className="msg full";
   try{await api("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({section:s,item:$("it").value,qty:parseInt($("q").value),needed_on:$("nd").value,location:$("lc").value,notes:$("nt").value,whatsapp:$("wa").value})});
     m.textContent="Order placed! Unnati will confirm it soon.";$("lc").value="";$("nt").value="";$("q").value=1;load()}
@@ -55,5 +55,7 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();const m=$("m");m.c
 $("lo").onclick=async()=>{await fetch("/api/logout",{method:"POST"});location.href="/login"};
 $("nd").min=new Date().toISOString().slice(0,10);
 api("/api/me").then(u=>{$("who").textContent="· "+u.full_name;if(!$("wa").value&&u.phone)$("wa").value="+"+u.phone});
+$("my").addEventListener("click",async e=>{const id=e.target.dataset.cancel;if(!id||!confirm("Cancel this order?"))return;
+  try{await api("/api/orders/"+id+"/cancel",{method:"POST"});load()}catch(err){const m=$("m");m.className="msg full err";m.textContent=err.message||"Could not cancel."}});
 setS("mehendi");load();
 </script></body></html>

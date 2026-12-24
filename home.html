@@ -28,6 +28,10 @@ section{padding:40px 0}h2{font-size:1.6rem;color:var(--plum);margin-bottom:6px}.
 .step::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--plum);color:#fff;font-weight:700;margin-bottom:10px}
 .cta{background:#fbe3ea;border-radius:18px;padding:34px 24px;text-align:center}.cta .btn{margin:6px}
 .cta .solid{background:var(--plum);color:#fff}.cta .solid:hover{background:var(--rose)}.cta .out{border-color:var(--plum);color:var(--plum)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.gallery figure{margin:0;background:#fffdfb;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(91,42,74,.10)}
+.gallery img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.gallery figcaption{padding:12px 16px;color:var(--plum);font-weight:600}
 footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 0 36px}
 </style></head><body>
 <header><svg class="fl" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><ellipse cx="50" cy="26" rx="13" ry="22"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(72 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(144 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(216 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(288 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#c9a24d"/></svg>
@@ -41,6 +45,17 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 0 36px
 <div class="steps"><div class="step"><h3>Create an account</h3><p>Choose a username and password, and add your WhatsApp number.</p></div>
 <div class="step"><h3>Place your order</h3><p>Pick Mehendi or Craft, then tell us what you want, the date and the place.</p></div>
 <div class="step"><h3>Get a reply on WhatsApp</h3><p>Unnati confirms the details with you directly on WhatsApp.</p></div></div></section>
+<section><h2>Our mehendi work</h2><p class="sub">A few designs, from bridal hands to feet.</p>
+<div class="gallery">
+<figure><img src="/gallery/mehendi-1.jpg" width="736" height="920" loading="lazy" alt="Bridal mehendi on both palms and fingers with lotus and floral designs"><figcaption>Bridal palms</figcaption></figure>
+<figure><img src="/gallery/mehendi-2.jpg" width="900" height="1100" loading="lazy" alt="Dark floral mehendi on both palms and fingers with wrist bands"><figcaption>Floral palms</figcaption></figure>
+<figure><img src="/gallery/mehendi-3.jpg" width="700" height="875" loading="lazy" alt="Detailed bridal mehendi on both feet"><figcaption>Bridal feet</figcaption></figure>
+</div></section>
+<section><h2>Our resin art</h2><p class="sub">Handmade keepsakes, gifts and custom name pieces.</p>
+<div class="gallery">
+<figure><img src="/gallery/resin-1.jpg" width="680" height="850" loading="lazy" alt="Clear resin heart with a preserved rose and tiny yellow flowers"><figcaption>Preserved rose heart</figcaption></figure>
+<figure><img src="/gallery/resin-2.jpg" width="720" height="900" loading="lazy" alt="Pink resin coaster with gold flakes and a custom gold name"><figcaption>Custom name coaster</figcaption></figure>
+</div></section>
 <section><div class="cta"><h2>Ready to order?</h2><p class="sub">Sign in or create your free account to get started.</p><a class="btn solid" href="/login">Order now</a><!--WA--><a class="btn out" href="{{WA_LINK}}" target="_blank" rel="noopener">Chat on WhatsApp</a><!--/WA--></div></section>
 </main>
 <footer>© Captured Dreams by Unnati ✿ Every creation tells a beautiful story</footer>

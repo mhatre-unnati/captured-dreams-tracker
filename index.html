@@ -96,6 +96,7 @@ aside{overflow:hidden}.fl1{width:190px;height:190px;right:-60px;bottom:-40px;col
  <section class="panel"><h2>Pending payments</h2><div class="table" id="pend"></div></section>
 </div>
 <div id="v-orders" hidden>
+<section class="panel" id="rq" hidden><h2>Password reset requests</h2><div id="rql"></div></section>
 <section class="panel" id="rp" hidden><h2 id="rpt" style="margin-bottom:8px"></h2><label>Your reply<textarea id="rpx" rows="4" maxlength="1000" style="font:inherit;padding:9px 10px;border:1px solid #d8cddc;border-radius:8px"></textarea></label><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="save" id="rpw" type="button">Send on WhatsApp</button><button class="ghost" id="rps" type="button">Save reply only</button><button class="ghost" id="rpc" type="button">Cancel</button></div><div class="msg" id="rpm" role="status"></div></section><section class="panel"><div class="tools"><h2 style="margin:0">Orders placed</h2><select id="ofil" aria-label="Filter by section"><option value="">All sections</option><option value="mehendi">Mehendi</option><option value="craft">Craft</option></select></div><div class="table" id="olist"></div></section></div>
 <div id="v-entries" hidden>
  <section class="panel"><h2 id="formTitle"></h2>
@@ -254,7 +255,7 @@ const h=new Date().getHours();$("hi").textContent=(h<12?"Good morning":h<17?"Goo
 const STAT=["New","Confirmed","Completed","Cancelled"];
 async function loadOrders(){
   try{
-  let o=await api("/api/admin/orders");ORD=o;$("ob").textContent=o.filter(x=>x.status==="New").length||"";
+  let o=await api("/api/admin/orders");ORD=o;loadResets();$("ob").textContent=o.filter(x=>x.status==="New").length||"";
   const f=$("ofil").value;if(f)o=o.filter(x=>x.section===f);
   $("olist").innerHTML=o.length?`<table><thead><tr><th>#</th><th>Customer</th><th>Section</th><th>Order</th><th>Needed on</th><th>Details</th><th>WhatsApp</th><th>Status</th><th>Amount (₹)</th><th>Payment</th></tr></thead><tbody>`+o.map(x=>`<tr><td>${x.id}</td><td>${esc(x.full_name)}<br><small class="empty">${esc(x.phone||x.username)}</small></td><td><span class="chip">${x.section==="mehendi"?"Mehendi":"Craft"}</span></td><td>${esc(x.item)} × ${x.qty}</td><td>${esc(x.needed_on)}</td><td>${esc(x.location)}${x.notes?`<br><small class="empty">${esc(x.notes)}</small>`:""}</td><td>${x.whatsapp?`<a href="https://wa.me/${esc(x.whatsapp)}" target="_blank" rel="noopener">+${esc(x.whatsapp)}</a>`:"—"}<br><button class="del ed" data-reply="${x.id}">Reply</button>${x.admin_reply?`<br><small class="empty">Replied</small>`:""}</td><td><select data-os="${x.id}" aria-label="Status of order ${x.id}">${STAT.map(s=>`<option${s===x.status?" selected":""}>${s}</option>`).join("")}</select></td><td><input type="number" min="0" step="0.01" data-amt="${x.id}" value="${x.amount||""}" aria-label="Amount for order ${x.id}" style="width:100px"></td><td><select data-pay="${x.id}" aria-label="Payment for order ${x.id}"><option${x.payment_status!=="Paid"?" selected":""}>Pending</option><option${x.payment_status==="Paid"?" selected":""}>Paid</option></select>${(x.status==="Confirmed"||x.status==="Completed")&&!(x.amount>0)?`<br><small class="out">Add amount</small>`:""}${x.payment_status==="Paid"&&(x.status==="Confirmed"||x.status==="Completed")&&x.amount>0?`<br><small class="in">Counted in income</small>`:""}</td></tr>`).join("")+`</tbody></table>`:`<p class="empty">No orders yet.</p>`;
   }catch{$("olist").innerHTML=`<p class="out">Could not load orders.</p>`}
@@ -280,6 +281,13 @@ $("rpw").onclick=async()=>{const x=ORD.find(o=>o.id===RID);if(!x)return;
     $("rpm").textContent="Saved. WhatsApp opened, press Send there.";loadOrders()}
   catch{if(w)w.close();$("rpm").textContent="Could not save."}};
 $("rpc").onclick=()=>{$("rp").hidden=true};
+async function loadResets(){try{const r=await api("/api/admin/resets");$("rq").hidden=!r.length;
+  $("rql").innerHTML=r.map(x=>`<div class="srow"><span>${esc(x.username)} · +${esc(x.phone)} <small class="empty">(${esc(x.status)})</small></span><button class="save" data-rl="${x.id}" type="button">Send reset link on WhatsApp</button></div>`).join("")}catch{}}
+$("rql").addEventListener("click",async e=>{const id=e.target.dataset.rl;if(!id)return;
+  const w=window.open("about:blank","_blank");if(w)w.opener=null;
+  try{const j=await api("/api/admin/resets/"+id+"/link",{method:"POST"});
+    if(w)w.location.href="https://wa.me/"+j.phone+"?text="+encodeURIComponent("Hi "+j.username+", here is your password reset link (valid for 1 hour): "+location.origin+"/reset#t="+j.token+"\n\n- Captured Dreams by Unnati");
+    loadResets()}catch{if(w)w.close()}});
 $("olist").addEventListener("change",async e=>{const id=e.target.dataset.os;if(!id)return;await api("/api/admin/orders/"+id+"/status",{method:"PUT",headers:J,body:JSON.stringify({status:e.target.value})});loadOrders()});
 $("lo").onclick=async()=>{await fetch("/api/logout",{method:"POST"});location.href="/login"};
 api("/api/admin/orders").then(o=>{$("ob").textContent=o.filter(x=>x.status==="New").length||""}).catch(()=>{});

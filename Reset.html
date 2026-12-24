@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Set a new password · Captured Dreams by Unnati</title>
+<style>
+:root{--plum:#5b2a4a;--rose:#c2577a;--gold:#c9a24d;--line:#f0dfe5;--ink:#2b1d2a;--muted:#75687a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#3b1630,#8a3b63);font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);padding:16px}
+.card{background:#fffdfb;border-radius:18px;padding:30px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+h1{font:600 1.4rem Palatino,Georgia,serif;color:var(--plum);text-align:center;margin:0 0 4px}.by{text-align:center;font-style:italic;color:var(--rose);margin-bottom:18px}
+label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:4px;margin-bottom:12px}
+input{font:inherit;padding:10px;border:1px solid #d8cddc;border-radius:8px}
+.go{width:100%;background:var(--plum);color:#fff;border:0;border-radius:8px;padding:12px;font:inherit;font-weight:600;cursor:pointer}.go:hover{background:var(--rose)}
+.msg{min-height:1.3em;font-size:.9rem;color:#b3321f;margin-top:10px}.ok{color:#23794a}[hidden]{display:none!important}
+a{color:var(--plum)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body><div class="card"><h1>Set a new password</h1><div class="by">Captured Dreams by Unnati ✿</div>
+<form id="f"><label>New password<input id="p" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+<label>Repeat new password<input id="p2" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+<button class="go" type="submit">Save new password</button></form>
+<div class="msg" id="m" role="status"></div><p style="text-align:center;margin:14px 0 0"><a href="/login">Back to sign in</a></p></div>
+<script>
+const $=i=>document.getElementById(i);
+const t=new URLSearchParams(location.hash.slice(1)).get("t");
+if(!t){$("f").hidden=true;$("m").textContent="This link is not valid. Ask Unnati for a new reset link."}
+$("f").addEventListener("submit",async e=>{e.preventDefault();const m=$("m");m.className="msg";m.textContent="";
+  if($("p").value!==$("p2").value){m.textContent="The two passwords do not match.";return}
+  try{const r=await fetch("/api/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t,password:$("p").value})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===422?"Use at least 8 characters.":(j.detail||"Something went wrong"));
+    history.replaceState(null,"","/reset");$("f").hidden=true;m.className="msg ok";m.textContent="Password changed. Taking you to sign in...";setTimeout(()=>location.href="/login",2000)}
+  catch(err){m.textContent=err.message}});
+</script></body></html>
