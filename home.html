@@ -1,62 +1,530 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Captured Dreams by Unnati | Mehendi and handmade crafts</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Captured Dreams by Unnati | Mehendi and Handmade Crafts</title>
 <meta name="description" content="Bridal and party mehendi, resin art, forever bouquets and handmade gifts by Unnati. Place your order online.">
+
 <style>
-:root{--bg:#fdf1f4;--plum:#5b2a4a;--rose:#c2577a;--gold:#c9a24d;--line:#f0dfe5;--ink:#2b1d2a;--muted:#75687a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
-h1,h2,h3,.brand{font-family:Palatino,"Palatino Linotype",Georgia,serif;margin:0}
-a{color:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.wrap{max-width:980px;margin:0 auto;padding:0 18px}
-header{background:linear-gradient(135deg,#3b1630,#8a3b63);color:#fff;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:radial-gradient(circle at 10px 7px,var(--gold) 3px,transparent 3.5px) 0 0/20px 14px,radial-gradient(circle at 20px 7px,#f6c6d4 2px,transparent 2.5px) 0 0/20px 14px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;flex-wrap:wrap}
-.brand{font-size:1.35rem}.brand small{display:block;font:italic .85rem Georgia,serif;color:#f1bfd0}
-.links a{margin-left:10px}
-.btn{display:inline-block;text-decoration:none;font-weight:600;border-radius:10px;padding:11px 22px;border:2px solid transparent}
-.solid{background:var(--gold);color:#3b1630}.solid:hover{background:#dbb55d}
-.ghost{border-color:#f1bfd0;color:#fff}.ghost:hover{background:rgba(255,255,255,.12)}
-.hero{padding:46px 0 64px;position:relative;z-index:1}
-.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;max-width:640px}.hero p{max-width:560px;color:#f3d6e0;margin:14px 0 24px;font-size:1.08rem}
-.fl{position:absolute;right:-50px;top:-40px;width:300px;height:300px;color:#f1bfd0;opacity:.14;pointer-events:none}
-section{padding:40px 0}h2{font-size:1.6rem;color:var(--plum);margin-bottom:6px}.sub{color:var(--muted);margin:0 0 22px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-.card{background:#fffdfb;border:1px solid var(--line);border-radius:16px;padding:24px;border-top:4px solid var(--rose)}.card.c{border-top-color:var(--gold)}
-.card h3{color:var(--plum);font-size:1.25rem;margin-bottom:8px}.card ul{margin:0;padding-left:20px;color:#4a3a47}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
-.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;counter-increment:s}
-.step::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--plum);color:#fff;font-weight:700;margin-bottom:10px}
-.cta{background:#fbe3ea;border-radius:18px;padding:34px 24px;text-align:center}.cta .btn{margin:6px}
-.cta .solid{background:var(--plum);color:#fff}.cta .solid:hover{background:var(--rose)}.cta .out{border-color:var(--plum);color:var(--plum)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.gallery figure{margin:0;background:#fffdfb;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(91,42,74,.10)}
-.gallery img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
-.gallery figcaption{padding:12px 16px;color:var(--plum);font-weight:600}
-footer{text-align:center;color:var(--muted);font-size:.88rem;padding:24px 0 36px}
-</style></head><body>
-<header><svg class="fl" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><ellipse cx="50" cy="26" rx="13" ry="22"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(72 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(144 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(216 50 50)"/><ellipse cx="50" cy="26" rx="13" ry="22" transform="rotate(288 50 50)"/></g><circle cx="50" cy="50" r="9" fill="#c9a24d"/></svg>
-<div class="wrap"><div class="bar"><div class="brand">Captured Dreams<small>by Unnati ✿</small></div><div class="links"><a class="btn ghost" href="/login">Sign in</a></div></div>
-<div class="hero"><h1>Mehendi and handmade crafts, made with love</h1><p>Bridal and party mehendi, resin art, forever bouquets and gifts, made by Unnati for your special moments.</p><a class="btn solid" href="/login">Place an order</a></div></div></header>
+:root {
+    --bg: #fdf1f4;
+    --plum: #5b2a4a;
+    --rose: #c2577a;
+    --gold: #c9a24d;
+    --line: #f0dfe5;
+    --ink: #2b1d2a;
+    --muted: #75687a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, h3, .brand {
+    font-family: Palatino, Georgia, serif;
+    margin: 0;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.wrap {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px;
+}
+
+/* HEADER */
+
+header {
+    background: linear-gradient(135deg, #3b1630, #8a3b63);
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    background: radial-gradient(circle at 10px 7px, var(--gold) 3px, transparent 3.5px) 0 0/20px 14px;
+}
+
+.bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-size: 1.5rem;
+}
+
+.brand small {
+    display: block;
+    font: italic .85rem Georgia, serif;
+    color: #f1bfd0;
+}
+
+.hero {
+    padding: 55px 0 70px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.2;
+    max-width: 700px;
+}
+
+.hero p {
+    max-width: 560px;
+    color: #f3d6e0;
+    margin: 16px 0 25px;
+    font-size: 1.08rem;
+}
+
+/* BUTTONS */
+
+.btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 11px 22px;
+    border: 2px solid transparent;
+}
+
+.solid {
+    background: var(--gold);
+    color: #3b1630;
+}
+
+.solid:hover {
+    background: #dbb55d;
+}
+
+.ghost {
+    border-color: #f1bfd0;
+    color: white;
+}
+
+/* SECTIONS */
+
+section {
+    padding: 42px 0;
+}
+
+h2 {
+    font-size: 1.8rem;
+    color: var(--plum);
+    margin-bottom: 6px;
+}
+
+.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+}
+
+/* SERVICE CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #fffdfb;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    border-top: 4px solid var(--rose);
+}
+
+.card.c {
+    border-top-color: var(--gold);
+}
+
+.card h3 {
+    color: var(--plum);
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+}
+
+.card ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #4a3a47;
+}
+
+/* ORDER STEPS */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    counter-reset: s;
+}
+
+.step {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    counter-increment: s;
+}
+
+.step::before {
+    content: counter(s);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--plum);
+    color: white;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* BEAUTIFUL IMAGE GALLERY */
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+
+.gallery figure {
+    margin: 0;
+    background: #fffdfb;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(91,42,74,.12);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.gallery figure:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(91,42,74,.18);
+}
+
+.gallery img {
+    display: block;
+    width: 100%;
+    height: 340px;
+    object-fit: contain;
+    object-position: center;
+    background: #fff;
+    padding: 5px;
+}
+
+.gallery figcaption {
+    padding: 14px;
+    color: var(--plum);
+    font-weight: 600;
+    text-align: center;
+    border-top: 1px solid var(--line);
+}
+
+/* RESIN GALLERY */
+
+.resin-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resin-gallery img {
+    height: 380px;
+}
+
+/* CTA */
+
+.cta {
+    background: #fbe3ea;
+    border-radius: 18px;
+    padding: 34px 24px;
+    text-align: center;
+}
+
+.cta .btn {
+    margin: 6px;
+}
+
+.cta .solid {
+    background: var(--plum);
+    color: white;
+}
+
+.cta .solid:hover {
+    background: var(--rose);
+}
+
+.cta .out {
+    border-color: var(--plum);
+    color: var(--plum);
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+    padding: 24px 0 36px;
+}
+
+/* TABLET */
+
+@media (max-width: 750px) {
+    .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .gallery img {
+        height: 280px;
+    }
+
+    .resin-gallery img {
+        height: 320px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .wrap {
+        padding: 0 15px;
+    }
+
+    .gallery,
+    .resin-gallery {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .gallery img,
+    .resin-gallery img {
+        height: auto;
+        max-height: 430px;
+        aspect-ratio: 4 / 5;
+    }
+
+    .hero {
+        padding: 40px 0 55px;
+    }
+
+    section {
+        padding: 30px 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap">
+
+<div class="bar">
+    <div class="brand">
+        Captured Dreams
+        <small>by Unnati ✿</small>
+    </div>
+
+    <div>
+        <a class="btn ghost" href="/login">Sign in</a>
+    </div>
+</div>
+
+<div class="hero">
+    <h1>Mehendi and handmade crafts, made with love</h1>
+
+    <p>
+        Bridal and party mehendi, resin art, forever bouquets
+        and gifts, made by Unnati for your special moments.
+    </p>
+
+    <a class="btn solid" href="/login">Place an order</a>
+</div>
+
+</div>
+</header>
+
 <main class="wrap">
-<section><h2>What we make</h2><p class="sub">Two kinds of orders, each with its own simple form.</p>
-<div class="cards"><div class="card"><h3>Mehendi</h3><ul><li>Bridal mehendi</li><li>Engagement and party designs</li><li>Arabic and festival designs</li></ul></div>
-<div class="card c"><h3>Handmade crafts</h3><ul><li>Resin art</li><li>Forever bouquets</li><li>Gift hampers and custom pieces</li></ul></div></div></section>
-<section><h2>How ordering works</h2><p class="sub">It takes about two minutes.</p>
-<div class="steps"><div class="step"><h3>Create an account</h3><p>Choose a username and password, and add your WhatsApp number.</p></div>
-<div class="step"><h3>Place your order</h3><p>Pick Mehendi or Craft, then tell us what you want, the date and the place.</p></div>
-<div class="step"><h3>Get a reply on WhatsApp</h3><p>Unnati confirms the details with you directly on WhatsApp.</p></div></div></section>
-<section><h2>Our mehendi work</h2><p class="sub">A few designs, from bridal hands to feet.</p>
+
+<!-- SERVICES -->
+
+<section>
+<h2>What we make</h2>
+<p class="sub">Two kinds of orders, each with its own simple form.</p>
+
+<div class="cards">
+
+<div class="card">
+<h3>Mehendi</h3>
+<ul>
+<li>Bridal mehendi</li>
+<li>Engagement and party designs</li>
+<li>Arabic and festival designs</li>
+</ul>
+</div>
+
+<div class="card c">
+<h3>Handmade crafts</h3>
+<ul>
+<li>Resin art</li>
+<li>Forever bouquets</li>
+<li>Gift hampers and custom pieces</li>
+</ul>
+</div>
+
+</div>
+</section>
+
+<!-- ORDERING -->
+
+<section>
+<h2>How ordering works</h2>
+<p class="sub">It takes about two minutes.</p>
+
+<div class="steps">
+
+<div class="step">
+<h3>Create an account</h3>
+<p>Choose a username and password, and add your WhatsApp number.</p>
+</div>
+
+<div class="step">
+<h3>Place your order</h3>
+<p>Pick Mehendi or Craft, then tell us what you want, the date and the place.</p>
+</div>
+
+<div class="step">
+<h3>Get a reply on WhatsApp</h3>
+<p>Unnati confirms the details with you directly on WhatsApp.</p>
+</div>
+
+</div>
+</section>
+
+<!-- MEHENDI GALLERY -->
+
+<section>
+<h2>Our Mehendi Work</h2>
+<p class="sub">Beautiful designs created for your special moments.</p>
+
 <div class="gallery">
-<figure><img src="/gallery/mehendi-1.jpg" width="736" height="920" loading="lazy" alt="Bridal mehendi on both palms and fingers with lotus and floral designs"><figcaption>Bridal palms</figcaption></figure>
-<figure><img src="/gallery/mehendi-2.jpg" width="900" height="1100" loading="lazy" alt="Dark floral mehendi on both palms and fingers with wrist bands"><figcaption>Floral palms</figcaption></figure>
-<figure><img src="/gallery/mehendi-3.jpg" width="700" height="875" loading="lazy" alt="Detailed bridal mehendi on both feet"><figcaption>Bridal feet</figcaption></figure>
-</div></section>
-<section><h2>Our resin art</h2><p class="sub">Handmade keepsakes, gifts and custom name pieces.</p>
-<div class="gallery">
-<figure><img src="/gallery/resin-1.jpg" width="680" height="850" loading="lazy" alt="Clear resin heart with a preserved rose and tiny yellow flowers"><figcaption>Preserved rose heart</figcaption></figure>
-<figure><img src="/gallery/resin-2.jpg" width="720" height="900" loading="lazy" alt="Pink resin coaster with gold flakes and a custom gold name"><figcaption>Custom name coaster</figcaption></figure>
-</div></section>
-<section><div class="cta"><h2>Ready to order?</h2><p class="sub">Sign in or create your free account to get started.</p><a class="btn solid" href="/login">Order now</a><!--WA--><a class="btn out" href="{{WA_LINK}}" target="_blank" rel="noopener">Chat on WhatsApp</a><!--/WA--></div></section>
+
+<figure>
+<img src="/gallery/mehendi-1.jpg"
+alt="Bridal mehendi design"
+width="736" height="920"
+loading="lazy">
+<figcaption>Bridal Palms</figcaption>
+</figure>
+
+<figure>
+<img src="/gallery/mehendi-2.jpg"
+alt="Floral mehendi design"
+width="900" height="1100"
+loading="lazy">
+<figcaption>Floral Palms</figcaption>
+</figure>
+
+<figure>
+<img src="/gallery/mehendi-3.jpg"
+alt="Bridal feet mehendi"
+width="700" height="875"
+loading="lazy">
+<figcaption>Bridal Feet</figcaption>
+</figure>
+
+</div>
+</section>
+
+<!-- RESIN GALLERY -->
+
+<section>
+<h2>Our Resin Art</h2>
+<p class="sub">Handmade keepsakes, gifts and custom name pieces.</p>
+
+<div class="gallery resin-gallery">
+
+<figure>
+<img src="/gallery/resin-1.jpg"
+alt="Preserved flower resin art"
+width="680" height="850"
+loading="lazy">
+<figcaption>Preserved Rose Heart</figcaption>
+</figure>
+
+<figure>
+<img src="/gallery/resin-2.jpg"
+alt="Custom resin coaster"
+width="720" height="900"
+loading="lazy">
+<figcaption>Custom Name Coaster</figcaption>
+</figure>
+
+</div>
+</section>
+
+<!-- ORDER CTA -->
+
+<section>
+<div class="cta">
+
+<h2>Ready to order?</h2>
+
+<p class="sub">
+Sign in or create your free account to get started.
+</p>
+
+<a class="btn solid" href="/login">Order now</a>
+
+<a class="btn out"
+href="{{WA_LINK}}"
+target="_blank"
+rel="noopener">
+Chat on WhatsApp
+</a>
+
+</div>
+</section>
+
 </main>
-<footer>© Captured Dreams by Unnati ✿ Every creation tells a beautiful story</footer>
-</body></html>
+
+<footer>
+© Captured Dreams by Unnati ✿ Every creation tells a beautiful story
+</footer>
+
+</body>
+</html>
+
